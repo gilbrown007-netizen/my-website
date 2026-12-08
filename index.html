@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PHY 103 Behaviour of Matter Study App</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: left lesson rail + one reading column; rail turns into a scrolling chip strip on phones.
+   Palette: cool slate paper, ember accent for "write this down", steel-blue for structure. */
+:root{
+  --bg:#F3F6F8; --surface:#FFFFFF; --ink:#14202B; --muted:#5A6B7A; --line:#D9E1E8;
+  --ember:#C2410C; --ember-soft:#FDEBDD; --steel:#0B6E8A; --steel-soft:#E1F1F6;
+  --good:#15803D; --good-soft:#DDF3E4; --bad:#B42318; --bad-soft:#FBE4E1; --code:#EEF2F5;
+  --f-head:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D151C; --surface:#152028; --ink:#E5ECF1; --muted:#93A4B2; --line:#27363F;
+  --ember:#FF9A5C; --ember-soft:#3A2417; --steel:#52C2DE; --steel-soft:#12303A;
+  --good:#4ADE80; --good-soft:#143323; --bad:#FF8A80; --bad-soft:#3B1B19; --code:#1C2A33; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D151C; --surface:#152028; --ink:#E5ECF1; --muted:#93A4B2; --line:#27363F;
+  --ember:#FF9A5C; --ember-soft:#3A2417; --steel:#52C2DE; --steel-soft:#12303A;
+  --good:#4ADE80; --good-soft:#143323; --bad:#FF8A80; --bad-soft:#3B1B19; --code:#1C2A33; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-body);
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--steel)}
+.shell{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;align-items:start}
+nav.rail{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand{font:700 13px var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--ember);margin-bottom:10px}
+.nav-group{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+nav.rail button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;color:var(--ink)}
+nav.rail button:hover{background:var(--line)}
+nav.rail button[aria-current="page"]{background:var(--steel-soft);color:var(--steel);font-weight:600}
+nav.rail button:focus-visible,.btn:focus-visible,.opt:focus-visible,summary:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted)}
+.dot.done{background:var(--good);border-color:var(--good)}
+main{min-width:0}
+.kicker{font:600 12px var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+h1{font-size:clamp(28px,5vw,40px);margin:6px 0 10px}
+h2{font-size:22px;margin:36px 0 12px}
+h3{font-size:17px}
+.lede{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ember);border-radius:8px;padding:14px 16px;min-width:0}
+.note h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.note p{margin:6px 0}.note ul{margin:6px 0;padding-left:20px}
+.badge{font:600 10.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.b-lec{background:var(--steel-soft);color:var(--steel)}
+.b-txt{background:var(--good-soft);color:var(--good)}
+.b-ext{background:var(--ember-soft);color:var(--ember)}
+.eq{display:inline-block;font:500 15px var(--f-mono);background:var(--code);padding:1px 8px;border-radius:5px;margin:1px 0}
+.eqb{display:block;font:500 15px var(--f-mono);background:var(--code);padding:8px 12px;border-radius:6px;margin:8px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font:600 12px var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;padding:9px 16px;border-radius:7px;background:var(--steel);color:var(--bg);font:600 14px var(--f-body)}
+.btn.alt{background:transparent;color:var(--steel);border:1.5px solid var(--steel)}
+.think{background:var(--steel-soft);border-radius:10px;padding:14px 18px}
+.think p{margin:4px 0 10px}
+details.ex{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+details.ex summary{cursor:pointer;font-weight:600;list-style:none}
+details.ex summary::before{content:"▸ ";color:var(--ember)}
+details.ex[open] summary::before{content:"▾ "}
+details.ex .body{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+details.ex ol{margin:6px 0;padding-left:20px}
+.ans{font-weight:600;color:var(--good);margin-top:6px}
+.mist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.mist li{background:var(--bad-soft);border-radius:8px;padding:10px 14px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.qn{font:600 12px var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.qt{margin:4px 0 12px;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
+.opt:hover{border-color:var(--steel)}
+.opt .l{font:600 13px var(--f-head);color:var(--muted);flex:none;width:18px}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.q.locked .opt{cursor:default}
+.why{margin-top:12px;padding:10px 12px;background:var(--code);border-radius:8px;font-size:15px}
+.score{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+.big{font:700 34px var(--f-head)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.week{border-top:3px solid var(--steel);background:var(--surface);border-radius:0 0 10px 10px;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 16px}
+.week h3{font-size:15px;color:var(--steel)}
+.week ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:32px}
+.topbar{max-width:1080px;margin:0 auto 16px;display:flex;justify-content:flex-end}
+.sw{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;padding:2px;background:var(--surface)}
+.sw button{all:unset;box-sizing:border-box;cursor:pointer;padding:4px 14px;border-radius:99px;font:600 13px var(--f-body);color:var(--muted)}
+.sw button[aria-pressed="true"]{background:var(--steel);color:var(--bg)}
+.sw button:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.tick{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.tick input{width:16px;height:16px;accent-color:var(--ember);margin:0}
+.pbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.pbar span{display:block;height:100%;background:var(--good)}
+.best{margin:0;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{text-decoration:none;padding:5px 12px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font-size:13.5px}
+.chip[aria-current="page"]{background:var(--steel);border-color:var(--steel);color:var(--bg);font-weight:600}
+.chip:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:16px}
+  nav.rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px;align-items:center}
+  .brand,.nav-group{display:none}
+  nav.rail button{flex:none;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+  nav.rail button .full{display:none}
+}
+@media (min-width:861px){nav.rail button .short{display:none}}
+@media (prefers-reduced-motion:no-preference){.opt{transition:border-color .15s,background .15s}}
+/* ---- additions for PHY 101 ---- */
+.b-ref{background:var(--good-soft);color:var(--good)}
+.blk{font:600 10.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-left:6px}
+.blk.mid{background:var(--steel-soft);color:var(--steel)}.blk.fin{background:var(--ember-soft);color:var(--ember)}
+.chk{margin-top:12px;padding:12px 14px;background:var(--steel-soft);border-radius:8px}
+.chk .qn{color:var(--steel)}
+.chk .qt{margin:2px 0 8px;font-weight:500}
+.chk .opt{background:var(--surface);padding:8px 10px}
+.chk .why{background:var(--surface);margin-top:8px;font-size:14.5px}
+.chk.locked .opt{cursor:default}
+.wd{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.wd label{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.wd input[type=range]{flex:1 1 160px;accent-color:var(--steel)}
+.wd input[type=number]{width:84px;padding:5px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:14px var(--f-mono)}
+.wd canvas{width:100%;height:auto;max-width:100%;background:var(--code);border-radius:8px;display:block;margin-top:10px}
+.wd .out{font:500 14px var(--f-mono);margin-top:8px;line-height:1.7}
+.wd .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px}
+.legend{font-size:13px;color:var(--muted);margin-top:6px}
+.hl{background:var(--ember-soft);color:var(--ink);padding:0 4px;border-radius:3px}
+.warn{border-left:4px solid var(--bad);background:var(--bad-soft);border-radius:8px;padding:10px 14px;margin:8px 0}
+.srcrow td:first-child{white-space:nowrap}
+.yes{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mix{color:var(--ember);font-weight:600}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mini{font-size:14px;color:var(--muted)}
+.rail-sub{font-size:11px;color:var(--muted);padding:0 10px}
+details.ex ol li{margin:3px 0}
+.eq sub,.eqb sub,.eq sup,.eqb sup{font-size:.75em}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--code);font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.kk{font-family:var(--f-mono);font-size:13px}
+
+.timer{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(1040px,calc(100% - 24px));box-sizing:border-box;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1.5px solid var(--steel);border-radius:10px;padding:10px 14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.timer .tl{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-right:10px}
+.timer .tv{font:600 26px var(--f-mono);color:var(--steel)}
+.timer .tc{margin-left:14px;font-size:13.5px;color:var(--muted)}
+.timer.low{border-color:var(--ember)}.timer.low .tv{color:var(--ember)}
+.timer.crit{border-color:var(--bad);background:var(--bad-soft)}.timer.crit .tv{color:var(--bad)}
+.opt.sel{border-color:var(--steel);background:var(--steel-soft)}
+.ctl+.ctl{margin-top:8px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--code);border-radius:8px;padding:8px 10px}.tile .tv2{font:600 20px var(--f-mono)}
+.st{font:600 11px var(--f-body);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st-good{background:var(--good-soft);color:var(--good)}.st-mid{background:var(--ember-soft);color:var(--ember)}.st-bad{background:var(--bad-soft);color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.onlywrong .q.ok{display:none}
+.lsw button{font-size:12.5px}
+.an table td{vertical-align:middle}
+.ctl{max-width:100%}
+.ctl>div:not(.qn){max-width:100%}
+.sw{display:flex;flex-wrap:wrap;gap:2px;max-width:100%;border-radius:18px}
+.sw button{white-space:normal;text-align:center}
+.sw input{all:unset;box-sizing:border-box;padding:4px 10px;font:600 13px var(--f-body);color:var(--ink,inherit);min-width:0}
+html,body{overflow-x:clip}
+.timer-sp{height:var(--tsp,64px);margin-bottom:12px}
+html,body{min-height:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div class="topbar">
+  <div class="sw" id="themeSw" role="group" aria-label="Colour theme">
+    <button type="button" data-t="system" aria-pressed="true">Auto</button>
+    <button type="button" data-t="light" aria-pressed="false">Light</button>
+    <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+  </div>
+</div>
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Lessons"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+<script>
+const B = {lec:['From your lecture notes','b-lec'], txt:['PHY 113 text / Halliday','b-txt'], ext:['Beyond your notes','b-ext']};
+const E = s => `<span class="eq">${s}</span>`;
+const EB = s => `<span class="eqb">${s}</span>`;
+const WIDGETS={};
+const LESSONS = [
+{id:'l1', wk:'Weeks 1–3', title:'Heat, Temperature and the Zeroth Law', short:'Heat & temperature',
+ big:'Temperature tells you which way heat will flow. Heat is the energy that actually moves.',
+ think:{q:'A cup of tea and a swimming pool are both at 30 °C. Which one has more heat to give away, and what happens if they touch?', a:'The pool holds far more internal energy because it has far more molecules. But they are at the same temperature, so no heat flows between them. Direction of flow depends on temperature difference, not on how much energy a body holds.'},
+ notes:[
+  {t:'Heat', src:'lec', b:`<p>Heat is <b>energy transferred between objects because of a temperature difference</b>. Unit: joule (J). It is energy in transit, so a body does not "contain heat". It has <b>internal energy</b>.</p>`},
+  {t:'Temperature', src:'lec', b:`<p>Temperature is the property that decides whether two objects in thermal contact are in thermal equilibrium. On the molecular level it measures the <b>average random kinetic energy</b> of the molecules. Unit: kelvin (K), or °C.</p>`},
+  {t:'Thermal contact and thermal equilibrium', src:'lec', b:`<ul><li><b>Thermal contact:</b> heat can flow between the objects.</li><li><b>Thermal equilibrium:</b> heat flow has stopped. The objects are at the <b>same temperature</b>.</li></ul>`},
+  {t:'The Zeroth Law of Thermodynamics', src:'lec', b:`<p>If A is in thermal equilibrium with B, and C is also in thermal equilibrium with B, then A and C are in thermal equilibrium with each other.</p><p>Why it matters: this is what lets a <b>thermometer</b> work. The thermometer is "B". If it reads the same for two objects, they are at the same temperature.</p>`},
+  {t:'Fixed points', src:'txt', b:`<p>Temperature scales are built on two reproducible fixed points: the <b>ice point</b> (pure ice melting at 1 atm) and the <b>steam point</b> (pure water boiling at 1 atm). Both shift if the pressure changes or the water is impure.</p>`},
+  {t:'Triple point of water', src:'ext', b:`<p>The modern fixed point is the <b>triple point</b> of water (ice, liquid and vapour coexisting): <span class="eq">273.16 K</span> exactly. It does not depend on pressure the way the ice and steam points do.</p>`},
+  {t:'Heat vs temperature, side by side', src:'ext', b:`<div class="tw"><table><tr><th>Heat</th><th>Temperature</th></tr><tr><td>Energy transferred</td><td>Measure of hotness</td></tr><tr><td>Unit: J</td><td>Unit: K or °C</td></tr><tr><td>Depends on mass</td><td>Does not depend on mass</td></tr><tr><td>Measured by calorimeter</td><td>Measured by thermometer</td></tr></table></div>`}
+ ],
+ examples:[
+  {t:'Which way does heat flow?', q:'A large iceberg at −10 °C touches a small cup of boiling water. Which way does heat flow?', steps:['Compare temperatures only: water 100 °C, iceberg −10 °C.','Heat flows from higher to lower temperature.'], ans:'From the water to the iceberg, even though the iceberg holds far more internal energy.'},
+  {t:'Zeroth law in a clinic', q:'A thermometer reads 37 °C on the patient and 37 °C on a warm cup of water. What do you conclude?', steps:['The thermometer is the third body B.','Patient and water are each in equilibrium with B.'], ans:'Patient and water are at the same temperature (zeroth law).'}
+ ],
+ mist:['Saying "this object has a lot of heat". Say it has high temperature or large internal energy.','Mixing up the two quantities. Temperature is not energy, and heat is not "how hot".','Forgetting that equilibrium means equal temperature, not equal energy.'],
+ quiz:[
+  {q:'Heat is best defined as',o:['Energy transferred between objects because of a temperature difference','The total kinetic energy stored in a body','A measure of how hot an object is','The same thing as temperature'],why:'Heat is energy in transit. A body stores internal energy, not heat.'},
+  {q:'A thermometer gives the same reading when touching object A and object C. Which law lets you conclude A and C are at the same temperature?',o:['Zeroth law of thermodynamics','First law of thermodynamics','Hooke’s law','Boyle’s law'],why:'Both are in equilibrium with the thermometer, so they are in equilibrium with each other. That is the zeroth law.'},
+  {q:'A large iceberg at −10 °C touches a cup of boiling water. Heat flows',o:['From the water to the iceberg','From the iceberg to the water, because it has more total energy','Neither way, because the iceberg is too large','Both ways equally'],why:'Direction is set by temperature difference alone.'},
+  {q:'Which statement is correct?',o:['A body has internal energy; heat is energy in transit','A hot body contains more heat than a cold one of any size','Heat and temperature have the same unit','Temperature is measured in joules'],why:'Heat only exists while energy is being transferred.'},
+  {q:'When two bodies in thermal contact reach thermal equilibrium, they have the same',o:['Temperature','Mass','Internal energy','Specific heat capacity'],why:'Equal temperature means no net heat flow.'}
+ ]},
+
+{id:'l2', wk:'Weeks 1–3', title:'Temperature Scales and Thermometers', short:'Scales & thermometers',
+ big:'Every scale is a straight-line map between two fixed points. Converting is just changing the map.',
+ think:{q:'Without a formula: the Celsius scale has 100 divisions between ice and steam. The Fahrenheit scale has 180. So a 10-degree rise on the Celsius scale is how many Fahrenheit degrees?', a:'18. A change of 100 C° equals 180 F°, so 1 C° = 1.8 F°. Remember: the 32 offset only applies to readings, not to differences.'},
+ notes:[
+  {t:'The three scales', src:'lec', b:`<div class="tw"><table><tr><th>Point</th><th>Celsius</th><th>Fahrenheit</th><th>Kelvin</th></tr><tr><td>Water freezes</td><td>0</td><td>32</td><td>273.15</td></tr><tr><td>Water boils</td><td>100</td><td>212</td><td>373.15</td></tr><tr><td>Absolute zero</td><td>−273.15</td><td>−459.67</td><td>0</td></tr></table></div>`},
+  {t:'Conversion formulas', src:'lec', b:`${EB('T<sub>F</sub> = (9/5)T<sub>C</sub> + 32')}${EB('T<sub>C</sub> = (5/9)(T<sub>F</sub> − 32)')}${EB('T<sub>K</sub> = T<sub>C</sub> + 273.15')}<p>Use 273 in most exam calculations unless told otherwise.</p>`},
+  {t:'Absolute zero', src:'lec', b:`<p>Gas pressure is proportional to temperature. Every gas, whatever its type, extrapolates to <b>zero pressure at the same temperature</b>: absolute zero (0 K). The Kelvin scale puts its zero there, so Kelvin has no negative values.</p>`},
+  {t:'Temperature differences', src:'ext', b:`<p><span class="eq">1 K = 1 C°</span> and <span class="eq">1 C° = 1.8 F°</span>. Add 273 only for readings, never for differences: a 20 °C rise is a 20 K rise.</p>`},
+  {t:'Thermometric property', src:'txt', b:`<p>A thermometer uses a property that changes steadily with temperature:</p><div class="tw"><table><tr><th>Thermometer</th><th>Property measured</th></tr><tr><td>Liquid-in-glass (mercury, alcohol)</td><td>Length of liquid column</td></tr><tr><td>Constant-volume gas</td><td>Pressure</td></tr><tr><td>Platinum resistance</td><td>Electrical resistance</td></tr><tr><td>Thermocouple</td><td>e.m.f.</td></tr><tr><td>Optical pyrometer</td><td>Colour/brightness of radiation</td></tr></table></div>`},
+  {t:'Linear interpolation formula', src:'txt', b:`<p>Assume the property X varies linearly. With readings X₀ at the ice point and X₁₀₀ at the steam point:</p>${EB('θ = [(X<sub>θ</sub> − X<sub>0</sub>) / (X<sub>100</sub> − X<sub>0</sub>)] × 100 °C')}`},
+  {t:'Choosing a thermometer', src:'ext', b:`<ul><li><b>Mercury:</b> −39 °C to about 357 °C. Opaque, uniform expansion, does not wet glass.</li><li><b>Alcohol:</b> works at low temperatures (freezes near −115 °C).</li><li><b>Thermocouple:</b> fast, wide range, small point contact.</li><li><b>Clinical thermometer:</b> has a constriction so the mercury stays put after the reading.</li></ul>`}
+ ],
+ examples:[
+  {t:'Convert 37 °C to °F', q:'Body temperature is 37 °C. Express it in °F.', steps:['T_F = (9/5)(37) + 32','= 66.6 + 32'], ans:'98.6 °F'},
+  {t:'Convert 77 °F to °C and K', q:'Convert 77 °F to °C and to kelvin.', steps:['T_C = (5/9)(77 − 32) = (5/9)(45) = 25','T_K = 25 + 273.15'], ans:'25 °C = 298.15 K'},
+  {t:'Where do C and F agree?', q:'At what temperature do the Celsius and Fahrenheit readings match?', steps:['Set T = (9/5)T + 32','T − 1.8T = 32 → −0.8T = 32'], ans:'−40 (°C = °F)'},
+  {t:'Mercury thermometer', q:'A mercury column is 4.0 cm at the ice point and 24.0 cm at the steam point. What is the temperature when the column is 10.0 cm?', steps:['θ = (10 − 4)/(24 − 4) × 100','= 6/20 × 100'], ans:'30 °C'}
+ ],
+ mist:['Adding 32 to a temperature difference. Differences only use the 9/5 factor.','Writing the formulas upside down. Check with water: 100 °C must give 212 °F.','Using °C in the gas laws. Always Kelvin.'],
+ quiz:[
+  {q:'50 °C is equal to',o:['122 °F','82 °F','90 °F','112 °F'],why:'(9/5)(50) + 32 = 90 + 32 = 122.'},
+  {q:'Absolute zero (0 K) in °C is',o:['−273.15 °C','−100 °C','0 °C','−373.15 °C'],why:'T_C = T_K − 273.15.'},
+  {q:'A temperature rise of 20 C° corresponds to a rise of how many °F?',o:['36','20','68','52'],why:'Differences scale by 9/5: 20 × 1.8 = 36. No +32 for differences.'},
+  {q:'A mercury column is 4.0 cm at the ice point and 24.0 cm at the steam point. At 10.0 cm the temperature is',o:['30 °C','25 °C','42 °C','60 °C'],why:'(10 − 4)/(24 − 4) × 100 = 30 °C.'},
+  {q:'The thermometric property of a thermocouple is',o:['e.m.f.','Pressure','Length of a liquid column','Resistance'],why:'Two junctions at different temperatures produce an e.m.f.'},
+  {q:'At what temperature do the Celsius and Fahrenheit scales give the same number?',o:['−40','0','32','−273'],why:'Solve T = 1.8T + 32.'},
+  {q:'A gas is at 27 °C. Its Kelvin temperature is about',o:['300 K','246 K','27 K','373 K'],why:'27 + 273 = 300 K.'}
+ ]},
+
+{id:'l3', wk:'Weeks 1–3', title:'Heat as Energy, Specific Heat and Calorimetry', short:'Specific heat & calorimetry',
+ big:'Heat is energy. The same amount of heat warms different materials by different amounts, and in an insulated mix, energy lost equals energy gained.',
+ think:{q:'You give 1000 J to 1 kg of water and 1000 J to 1 kg of copper. Which warms more, and why?', a:'The copper. Its specific heat (about 390 J/kg·K) is far lower than water’s (4186 J/kg·K), so each joule produces a bigger temperature rise.'},
+ notes:[
+  {t:'Heat is a form of energy', src:'lec', b:`<p>Joule’s paddle-wheel experiment: falling weights turn paddles in water and the water warms. Mechanical work converts to heat in a fixed ratio, the <b>mechanical equivalent of heat</b>.</p>${EB('1 cal = 4.186 J      1 kcal = 4186 J')}`},
+  {t:'Units of heat', src:'lec', b:`<ul><li><b>Joule (J):</b> SI unit.</li><li><b>Kilocalorie:</b> heat to raise 1 kg of water from 14.5 °C to 15.5 °C.</li><li><b>Btu:</b> heat to raise 1 lb of water from 63 °F to 64 °F. 1 Btu ≈ 1055 J.</li></ul>`},
+  {t:'Heat capacity', src:'lec', b:`${EB('C = Q / ΔT       (J/K)')}<p>Depends on the object’s mass. Q is <b>positive</b> when heat is added (ΔT positive) and <b>negative</b> when heat is removed.</p>`},
+  {t:'Specific heat capacity', src:'lec', b:`${EB('c = Q / (mΔT)   ⇒   Q = mcΔT        (J kg⁻¹ K⁻¹)')}<p>A property of the <b>material</b>, not the object. Heat needed to raise 1 kg by 1 K.</p><div class="tw"><table><tr><th>Material</th><th>c (J/kg·K)</th></tr><tr><td>Water</td><td>4186</td></tr><tr><td>Ice</td><td>≈2100</td></tr><tr><td>Aluminium</td><td>≈900</td></tr><tr><td>Iron/steel</td><td>≈450</td></tr><tr><td>Copper</td><td>≈390</td></tr><tr><td>Lead</td><td>≈130</td></tr></table></div>`},
+  {t:'Calorimeter and the method of mixtures', src:'lec', b:`<p>An insulated flask with water. Put a hot object in, wait for equilibrium. With no heat escaping:</p><ul><li>Final temperature is the same for object and water.</li><li>Energy is conserved.</li></ul>${EB('Heat lost by hot bodies = Heat gained by cold bodies')}<p>Final temperature: <span class="eq">T<sub>f</sub> = Σ(mcT) / Σ(mc)</span>.</p>`},
+  {t:'Include the calorimeter itself', src:'ext', b:`<p>If the can has mass m<sub>c</sub> and specific heat c<sub>c</sub>, it gains heat too: add <span class="eq">m<sub>c</sub>c<sub>c</sub>ΔT</span> on the "gained" side. It is also called the <b>water equivalent</b> of the calorimeter.</p>`},
+  {t:'Why water’s high c matters', src:'ext', b:`<p>Oceans warm and cool slowly, so coastal climates are mild. Water is used as a coolant and for hot-water bottles for the same reason.</p>`}
+ ],
+ examples:[
+  {t:'Heating water', q:'How much heat raises 2.0 kg of water from 20 °C to 80 °C? (c = 4186 J/kg·K)', steps:['Q = mcΔT','= 2.0 × 4186 × 60'], ans:'Q ≈ 5.02 × 10⁵ J'},
+  {t:'Specific heat of a metal', q:'0.30 kg of metal at 100 °C is dropped into 0.40 kg of water at 20 °C. Final temperature 25 °C. Find c of the metal (ignore the flask).', steps:['Gained by water = 0.40 × 4186 × 5 = 8372 J','Lost by metal = 0.30 × c × 75 = 22.5c','Set equal: c = 8372 / 22.5'], ans:'c ≈ 372 J/kg·K'},
+  {t:'Mixing water', q:'200 g of water at 80 °C is mixed with 300 g at 20 °C. Find the final temperature.', steps:['T = (0.2×80 + 0.3×20) / (0.2 + 0.3)','= (16 + 6) / 0.5'], ans:'44 °C'}
+ ],
+ mist:['Using grams for mass with c in J/kg·K. Convert to kg first.','Using the wrong sign. Use magnitudes: heat lost = heat gained, with ΔT as the positive difference for each body.','Confusing C (J/K, whole object) with c (J/kg·K, per kg).'],
+ quiz:[
+  {q:'How much heat is needed to raise 0.5 kg of aluminium (c = 900 J/kg·K) by 20 K?',o:['9000 J','900 J','90 000 J','4500 J'],why:'Q = 0.5 × 900 × 20 = 9000 J.'},
+  {q:'The calorimetry method of mixtures is based on',o:['Conservation of energy','Conservation of momentum','Hooke’s law','Zeroth law only'],why:'No heat escapes, so heat lost = heat gained.'},
+  {q:'2 kg of water at 60 °C is mixed with 3 kg of water at 10 °C. Final temperature?',o:['30 °C','35 °C','40 °C','25 °C'],why:'(2×60 + 3×10)/5 = 150/5 = 30 °C.'},
+  {q:'Water’s high specific heat means that it',o:['Absorbs a lot of heat for a small temperature change','Heats up very quickly','Has low mass','Cannot freeze'],why:'4186 J/kg·K is large, so temperature changes slowly.'},
+  {q:'The SI unit of specific heat capacity is',o:['J kg⁻¹ K⁻¹','J K⁻¹','J kg⁻¹','W m⁻¹ K⁻¹'],why:'c = Q/(mΔT). J/K is the heat capacity of a whole object.'},
+  {q:'Joule’s experiment showed that',o:['Mechanical work can be converted to heat at a fixed rate','Heat is a fluid called caloric','Water has no specific heat','Temperature is energy'],why:'It gave the mechanical equivalent of heat, about 4.186 J per calorie.'}
+ ]},
+
+{id:'l4', wk:'Week 4', title:'Thermal Expansion', short:'Thermal expansion',
+ big:'Heat makes molecules vibrate harder and spread apart, so most things grow when warmed. Water has a famous exception.',
+ think:{q:'A metal plate has a circular hole. When you heat the plate, does the hole get bigger or smaller?', a:'Bigger. The hole expands exactly as if it were filled with the same metal. Think of a photograph being enlarged: everything scales, holes included.'},
+ notes:[
+  {t:'Linear expansion', src:'lec', b:`${EB('ΔL = αL₀ΔT       L = L₀(1 + αΔT)')}<p>α is the coefficient of linear expansion (K⁻¹ or °C⁻¹).</p><div class="tw"><table><tr><th>Material</th><th>α (×10⁻⁶ /K)</th></tr><tr><td>Aluminium</td><td>24</td></tr><tr><td>Copper</td><td>17</td></tr><tr><td>Steel/iron</td><td>12</td></tr><tr><td>Concrete</td><td>12</td></tr><tr><td>Glass</td><td>≈9 (Pyrex ≈3)</td></tr></table></div>`},
+  {t:'Area expansion', src:'lec', b:`${EB('ΔA = 2αA₀ΔT')}<p>Holes expand as well, using the same formula.</p>`},
+  {t:'Volume expansion', src:'lec', b:`${EB('ΔV = βV₀ΔT       β ≈ 3α  (solids)')}<p>For <b>liquids and gases</b> only β is defined, since they have no fixed shape. Typical β (×10⁻⁶ /K): mercury 180, water ≈210, petrol ≈950, ethanol ≈1100.</p>`},
+  {t:'Bimetallic strip', src:'lec', b:`<p>Two metals with different α bonded together. On heating, the metal with the <b>larger α</b> expands more and ends up on the <b>outside of the curve</b>, so the strip bends. Cooling bends it the other way. Used in thermostats and fire alarms.</p>`},
+  {t:'Anomalous expansion of water', src:'lec', b:`<p>From 4 °C to 0 °C water <b>expands</b> on cooling. Density is greatest at <b>4 °C</b>. That is why ice floats, lakes freeze from the top down, and frozen bottles and pipes burst.</p>`},
+  {t:'Where you see it', src:'ext', b:`<ul><li>Expansion gaps in railway lines and bridges.</li><li>Overhead cables sag more in hot weather.</li><li>Hot rivets and shrink-fitting wheel rims.</li><li>Pyrex glass survives sudden heating (low α).</li></ul>`},
+  {t:'Density and thermal stress', src:'ext', b:`<p>Density falls as volume grows: <span class="eq">ρ ≈ ρ₀(1 − βΔT)</span>. If expansion is blocked, stress builds: <span class="eq">F/A = EαΔT</span> (E is Young’s modulus).</p>`}
+ ],
+ examples:[
+  {t:'Copper rod', q:'A 2.0 m copper rod (α = 17 × 10⁻⁶ /K) is heated by 100 K. Find ΔL.', steps:['ΔL = αL₀ΔT','= 17×10⁻⁶ × 2.0 × 100'], ans:'3.4 × 10⁻³ m = 3.4 mm'},
+  {t:'Rail gap', q:'A 30 m steel rail (α = 12 × 10⁻⁶ /K) warms from 10 °C to 40 °C. How much does it grow?', steps:['ΔL = 12×10⁻⁶ × 30 × 30'], ans:'0.0108 m ≈ 1.1 cm'},
+  {t:'Fuel tank', q:'A 60 L tank is filled to the brim with petrol (β = 950 × 10⁻⁶ /K). The petrol then warms by 20 K. How much extra volume does it take up?', steps:['ΔV = βV₀ΔT = 950×10⁻⁶ × 60 × 20'], ans:'1.14 L (it overflows if the tank is full)'}
+ ],
+ mist:['Using α in the area formula without doubling it, or in the volume formula without tripling it.','Thinking a hole shrinks.','Forgetting that water is densest at 4 °C, not 0 °C.'],
+ quiz:[
+  {q:'A 2.0 m copper rod (α = 17×10⁻⁶ /K) is heated by 100 K. Its length increases by',o:['3.4 mm','1.7 mm','34 mm','0.34 mm'],why:'ΔL = 17×10⁻⁶ × 2 × 100 = 3.4×10⁻³ m.'},
+  {q:'For a solid, the coefficient of volume expansion is about',o:['3α','2α','α/3','α²'],why:'Three dimensions, each growing by α.'},
+  {q:'A circular hole in a metal plate, when the plate is heated,',o:['Gets larger','Gets smaller','Stays the same','Becomes oval'],why:'The hole expands as if made of the surrounding metal.'},
+  {q:'Water has its maximum density at',o:['4 °C','0 °C','100 °C','−4 °C'],why:'Between 0 °C and 4 °C it contracts on warming.'},
+  {q:'When a bimetallic strip is heated it bends so that the metal with the larger α is',o:['On the outside of the curve','On the inside of the curve','Unchanged in length','Cooler than the other'],why:'It lengthens more, so it must lie on the longer, outer side.'},
+  {q:'Only the coefficient of volume expansion is defined for liquids because',o:['They have no fixed shape','They do not expand','Their α is zero','They expand only in one direction'],why:'A liquid takes the shape of its container, so length or area has no meaning.'}
+ ]},
+
+{id:'l5', wk:'Week 4', title:'Latent Heat and Change of State', short:'Latent heat',
+ big:'During melting or boiling you keep adding heat, yet the temperature stays flat. The energy goes into breaking molecular bonds.',
+ think:{q:'A pot of water boils on a stove at full power. The thermometer in it stays at 100 °C. Where is the energy going?', a:'Into turning liquid into vapour: pulling molecules apart against their attraction, and pushing back the atmosphere as the vapour expands. Temperature does not rise until the phase change is complete.'},
+ notes:[
+  {t:'Latent heat', src:'lec', b:`<p>Heat absorbed or released when a substance changes state <b>completely at constant temperature</b>. Two types: <b>fusion</b> (solid ↔ liquid) and <b>vaporization</b> (liquid ↔ gas).</p>`},
+  {t:'What happens at the molecular level', src:'lec', b:`<ul><li><b>Melting:</b> heat breaks bonds holding molecules in fixed positions. They can now move among each other.</li><li><b>Boiling:</b> heat completely breaks the bonds <b>and</b> does work against atmospheric pressure as the vapour expands.</li></ul>`},
+  {t:'Specific latent heat L', src:'lec', b:`${EB('L = Q / m   ⇒   Q = mL        (J/kg)')}<p>Heat needed to change the phase of 1 kg at constant temperature. Fusion: solid → liquid. Vaporization: liquid → gas.</p>${EB('Water:  L_f = 3.34 × 10⁵ J/kg     L_v = 2.26 × 10⁶ J/kg')}<p>Your lecture example uses 336 000 J/kg for ice.</p>`},
+  {t:'Electrical heater method', src:'lec', b:`${EB('Pt = mL')}<p>All electrical energy supplied by an immersion heater (power P, time t) goes into the phase change.</p>`},
+  {t:'The heating curve', src:'ext', b:`<ol><li>Ice warms: Q = mc<sub>ice</sub>ΔT (slope).</li><li>Ice melts at 0 °C: Q = mL<sub>f</sub> (flat).</li><li>Water warms: Q = mc<sub>water</sub>ΔT (slope).</li><li>Water boils at 100 °C: Q = mL<sub>v</sub> (flat, much longer).</li><li>Steam warms: Q = mc<sub>steam</sub>ΔT (slope).</li></ol><p>Each flat part uses <b>L</b>. Each slope uses <b>c</b>. Never use both for the same stage.</p>`},
+  {t:'Steam burns worse than boiling water', src:'ext', b:`<p>Steam at 100 °C also releases 2.26 × 10⁶ J/kg when it condenses on your skin, on top of the heat released as the water cools.</p>`},
+  {t:'Boiling vs evaporation; pressure and boiling point', src:'ext', b:`<ul><li><b>Evaporation</b> happens at any temperature from the surface, and cools the liquid.</li><li><b>Boiling</b> happens throughout the liquid at the boiling point.</li><li>Lower pressure lowers the boiling point (mountains). Higher pressure raises it (pressure cooker).</li></ul>`},
+  {t:'Link to the First Law', src:'ext', b:`<p>When 1 kg of water boils, 2256 kJ is supplied but only about 169 kJ (7.5%) is work pushing back the atmosphere. The rest raises internal energy. You will redo this in lesson 9.</p>`}
+ ],
+ examples:[
+  {t:'Melting ice', q:'L_f of ice = 336 000 J/kg. How much heat melts 1.5 kg of ice at 0 °C?', steps:['Q = mL','= 1.5 × 336 000'], ans:'504 000 J = 504 kJ'},
+  {t:'Boiling with a heater', q:'A 500 W heater boils water that has reached 100 °C. How long to boil off 80 g? (L_v = 2.26 × 10⁶ J/kg)', steps:['Electrical energy = heat energy: Pt = mL','t = mL/P = 0.08 × 2.26×10⁶ / 500'], ans:'t ≈ 362 s (about 6 minutes)'},
+  {t:'Ice to warm water', q:'Heat needed to turn 0.20 kg of ice at 0 °C into water at 30 °C.', steps:['Melt: 0.20 × 3.34×10⁵ = 66 800 J','Warm: 0.20 × 4186 × 30 = 25 116 J','Add them'], ans:'≈ 9.19 × 10⁴ J'},
+  {t:'Ice in warm water', q:'0.05 kg ice at 0 °C is dropped into 0.30 kg of water at 40 °C. Find the final temperature.', steps:['Heat released cooling water to 0 °C: 0.30 × 4186 × 40 = 50 232 J','Heat to melt the ice: 0.05 × 3.34×10⁵ = 16 700 J','Left over: 33 532 J warms all 0.35 kg: ΔT = 33 532 / (0.35 × 4186)'], ans:'≈ 22.9 °C'}
+ ],
+ mist:['Using Q = mcΔT during a phase change. Temperature is not changing, so use Q = mL.','Skipping a stage in a multi-stage problem.','Forgetting that boiling uses a much larger L than melting (about 7×).'],
+ quiz:[
+  {q:'While a pure solid is melting, its temperature',o:['Stays constant','Rises steadily','Falls','Rises then falls'],why:'Added energy breaks bonds instead of raising kinetic energy.'},
+  {q:'How much heat melts 2 kg of ice at 0 °C? (L_f = 3.34×10⁵ J/kg)',o:['6.68 × 10⁵ J','1.67 × 10⁵ J','3.34 × 10⁵ J','6.68 × 10⁶ J'],why:'Q = mL = 2 × 3.34×10⁵.'},
+  {q:'A 1000 W heater runs for 226 s on boiling water. Mass boiled off? (L_v = 2.26×10⁶ J/kg)',o:['0.10 kg','1.0 kg','0.010 kg','10 kg'],why:'m = Pt/L = 226 000 / 2.26×10⁶ = 0.10 kg.'},
+  {q:'Steam at 100 °C scalds more than water at 100 °C because',o:['Condensing steam releases a large latent heat','Steam has higher specific heat','Steam is hotter than 100 °C','Water cannot transfer heat'],why:'Extra 2.26×10⁶ J per kg is released on condensation.'},
+  {q:'During boiling, the heat absorbed is used to',o:['Break molecular bonds and push back the atmosphere','Raise the temperature of the liquid','Increase the mass of the liquid','Lower the pressure'],why:'This is the explanation in your lecture slides.'},
+  {q:'The SI unit of specific latent heat is',o:['J kg⁻¹','J K⁻¹','J kg⁻¹ K⁻¹','W'],why:'L = Q/m, no temperature.'},
+  {q:'Heat to turn 0.20 kg of ice at 0 °C into water at 30 °C is about',o:['9.2 × 10⁴ J','2.5 × 10⁴ J','6.7 × 10⁴ J','1.5 × 10⁵ J'],why:'66 800 J (melting) + 25 116 J (warming).'}
+ ]},
+
+{id:'l6', wk:'Week 4', title:'Heat Transfer: Conduction, Convection, Radiation', short:'Heat transfer',
+ big:'Heat moves three ways: through solids by passing vibrations on, in fluids by moving the fluid itself, and across empty space as light.',
+ think:{q:'The Sun’s heat reaches Earth through 150 million km of near-vacuum. Which of the three methods can do that?', a:'Only radiation. Conduction and convection both need matter to carry the energy.'},
+ notes:[
+  {t:'Conduction', src:'lec', b:`<p>Heat flows directly through a material with no bulk movement of the material. Experiments show Q increases with area A, with temperature difference ΔT and with time t, and decreases with length L.</p>${EB('Q = kAΔT·t / L        or rate  H = Q/t = kAΔT / L')}<p>k is the <b>thermal conductivity</b> (W m⁻¹ K⁻¹). High k: good conductor. Low k: good insulator.</p><div class="tw"><table><tr><th>Material</th><th>k (W/m·K)</th></tr><tr><td>Copper</td><td>≈390</td></tr><tr><td>Aluminium</td><td>≈240</td></tr><tr><td>Steel</td><td>≈50</td></tr><tr><td>Glass</td><td>≈0.8</td></tr><tr><td>Wood</td><td>≈0.1–0.2</td></tr><tr><td>Air</td><td>≈0.024</td></tr></table></div>`},
+  {t:'Why metals conduct best', src:'ext', b:`<p>Metals have free electrons that carry energy rapidly. Trapped air (wool, foam, double glazing) is a good insulator because air has very low k and trapped air cannot circulate.</p>`},
+  {t:'Convection', src:'lec', b:`<p>Heat carried by <b>bulk motion of a fluid</b> that is heated unevenly. Warm fluid expands, becomes less dense and rises. Cooler fluid sinks to replace it. Only in liquids and gases.</p><ul><li>Natural: sea breeze, boiling water, rising warm air.</li><li>Forced: fan, pump, blood circulation.</li></ul>`},
+  {t:'Radiation', src:'lec', b:`<p>All objects emit electromagnetic waves (infrared, visible, UV). Radiation <b>can travel through a vacuum</b>. Hotter objects glow red, yellow, white, then blue.</p>`},
+  {t:'Stefan-Boltzmann law', src:'lec', b:`${EB('P = eσAT⁴')}<p>e = emissivity (0 to 1; a perfect radiator has e = 1). σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴. T in kelvin. Power depends on the <b>fourth power</b> of T: doubling T gives 16 times the power.</p>`},
+  {t:'Net radiation and Wien’s law', src:'ext', b:`<p>A body at T in surroundings at T<sub>s</sub> loses net power <span class="eq">P = eσA(T⁴ − T<sub>s</sub>⁴)</span>. Wien’s law: peak wavelength <span class="eq">λ<sub>max</sub>T = 2.9 × 10⁻³ m·K</span>. Dark, rough surfaces are good emitters and absorbers. Shiny ones are poor.</p>`},
+  {t:'Vacuum flask', src:'ext', b:`<ul><li>Vacuum gap: stops conduction and convection.</li><li>Silvered walls: reduce radiation.</li><li>Insulating stopper: reduces conduction and convection from the top.</li></ul>`},
+  {t:'Layers in series', src:'ext', b:`<p>For several slabs in a row, the same rate H flows through each: <span class="eq">H = AΔT<sub>total</sub> / Σ(L/k)</span>.</p>`}
+ ],
+ examples:[
+  {t:'Glass window', q:'A window of area 2.0 m², thickness 5.0 mm, k = 0.8 W/m·K, has a 15 K temperature difference across it. Find the heat flow rate.', steps:['H = kAΔT/L = 0.8 × 2.0 × 15 / 0.005'], ans:'H = 4800 W'},
+  {t:'Copper rod', q:'Copper rod 0.50 m long, cross-section 4.0×10⁻⁴ m², ends at 100 °C and 0 °C, k = 390. Find H.', steps:['H = 390 × 4.0×10⁻⁴ × 100 / 0.5'], ans:'H ≈ 31 W'},
+  {t:'Radiated power', q:'A black body (e = 1), area 0.50 m², is at 300 K. Find the power radiated.', steps:['T⁴ = 300⁴ = 8.1 × 10⁹','P = 5.67×10⁻⁸ × 0.50 × 8.1×10⁹'], ans:'P ≈ 230 W'}
+ ],
+ mist:['Using °C in the Stefan-Boltzmann law. Kelvin only.','Using L as the cross-section or A as the length. L is the length in the direction of heat flow.','Saying convection can happen in a solid.'],
+ quiz:[
+  {q:'Which method of heat transfer can occur across a vacuum?',o:['Radiation','Conduction','Convection','Both conduction and convection'],why:'Only electromagnetic waves need no medium.'},
+  {q:'If the absolute temperature of a radiator doubles, the power radiated is multiplied by',o:['16','2','4','8'],why:'P ∝ T⁴, and 2⁴ = 16.'},
+  {q:'A rod’s length is doubled (same area, same ΔT). The conduction rate',o:['Halves','Doubles','Stays the same','Quadruples'],why:'H ∝ 1/L.'},
+  {q:'Which of these is the best thermal conductor?',o:['Copper','Wood','Air','Glass'],why:'Copper has k ≈ 390 W/m·K.'},
+  {q:'Convection occurs only in',o:['Fluids (liquids and gases)','Solids','Vacuum','Metals'],why:'It needs bulk motion of material.'},
+  {q:'The silvered walls of a vacuum flask mainly reduce heat transfer by',o:['Radiation','Conduction','Convection','Evaporation'],why:'Shiny surfaces emit and absorb poorly.'},
+  {q:'Heat flow through a window: k = 0.8 W/m·K, A = 2.0 m², ΔT = 15 K, L = 5.0 mm. H is',o:['4800 W','48 W','480 W','24 W'],why:'H = 0.8 × 2 × 15 / 0.005.'}
+ ]},
+
+{id:'l7', wk:'Week 4–5 (bridge)', title:'Gas Laws and the Ideal Gas', short:'Gas laws (extra)',
+ big:'Before applying the First Law to gases you need the language of gases: pressure, volume, temperature and amount.',
+ think:{q:'A sealed bicycle pump outlet is blocked and you push the plunger in. What happens to the pressure and why does the pump get warm?', a:'Pressure rises because the same molecules are squeezed into less volume (Boyle’s law). The pump warms because you do work on the gas, which raises its internal energy: the First Law, coming in lesson 9.'},
+ notes:[
+  {t:'Boyle’s law (constant T)', src:'txt', b:`${EB('PV = constant    P₁V₁ = P₂V₂')}`},
+  {t:'Charles’s law (constant P)', src:'txt', b:`${EB('V/T = constant    V₁/T₁ = V₂/T₂')}<p>T must be in <b>kelvin</b>.</p>`},
+  {t:'Pressure law (constant V)', src:'txt', b:`${EB('P/T = constant    P₁/T₁ = P₂/T₂')}<p>This is the observation behind absolute zero in your lecture.</p>`},
+  {t:'Combined and ideal gas equation', src:'txt', b:`${EB('P₁V₁/T₁ = P₂V₂/T₂')}${EB('PV = nRT         R = 8.314 J mol⁻¹ K⁻¹')}<p>Ideal gas (PHY 113 definition): obeys Boyle’s law, with internal energy that depends only on temperature, not volume.</p>`},
+  {t:'Useful numbers', src:'ext', b:`<ul><li>1 atm = 1.013 × 10⁵ Pa.</li><li>At 0 °C and 1 atm, 1 mol occupies 22.4 L.</li><li>Alternative form: <span class="eq">PV = NkT</span> with k = 1.38 × 10⁻²³ J/K and N<sub>A</sub> = 6.02 × 10²³ mol⁻¹.</li></ul>`},
+  {t:'Kinetic theory in one line', src:'ext', b:`<p>Average translational kinetic energy per molecule is <span class="eq">(3/2)kT</span>. So for a monatomic ideal gas the internal energy is <span class="eq">U = (3/2)nRT</span>. This is the link to heat capacities in lesson 10.</p>`}
+ ],
+ examples:[
+  {t:'Boyle’s law', q:'2.0 L of gas at 1.0 atm is compressed to 0.50 L at constant temperature. New pressure?', steps:['P₂ = P₁V₁/V₂ = 1.0 × 2.0 / 0.5'], ans:'4.0 atm'},
+  {t:'Charles’s law', q:'3.0 L of gas at 27 °C is heated to 127 °C at constant pressure. New volume?', steps:['T₁ = 300 K, T₂ = 400 K','V₂ = 3.0 × 400/300'], ans:'4.0 L'},
+  {t:'Ideal gas equation', q:'0.50 mol of gas fills 10 L at 300 K. Find its pressure.', steps:['V = 10 L = 0.010 m³','P = nRT/V = 0.5 × 8.314 × 300 / 0.010'], ans:'≈ 1.25 × 10⁵ Pa'}
+ ],
+ mist:['Using °C instead of K.','Mixing litres and m³ without converting (1 m³ = 1000 L).','Using gauge pressure. Gas laws need absolute pressure.'],
+ quiz:[
+  {q:'6 L of gas at 2 atm is compressed isothermally to 4 atm. New volume?',o:['3 L','12 L','1.5 L','8 L'],why:'P₁V₁ = P₂V₂ gives V₂ = 12/4 = 3 L.'},
+  {q:'In the gas laws temperature must be expressed in',o:['Kelvin','Celsius','Fahrenheit','Any scale'],why:'The laws rely on a scale whose zero is absolute zero.'},
+  {q:'A gas at 1 atm and 300 K is heated at constant volume to 600 K. Its pressure becomes',o:['2 atm','0.5 atm','1 atm','4 atm'],why:'P ∝ T at constant V.'},
+  {q:'2 L of gas at 1 atm and 300 K goes to 2 atm and 600 K. New volume?',o:['2 L','1 L','4 L','0.5 L'],why:'V₂ = P₁V₁T₂/(T₁P₂) = 1×2×600/(300×2) = 2 L.'},
+  {q:'The value of the universal gas constant R is about',o:['8.31 J mol⁻¹ K⁻¹','5.67 J mol⁻¹ K⁻¹','1.38 J mol⁻¹ K⁻¹','22.4 J mol⁻¹ K⁻¹'],why:'R = 8.314 J mol⁻¹ K⁻¹.'},
+  {q:'Pressure of 0.5 mol of ideal gas in 10 L at 300 K is about',o:['1.25 × 10⁵ Pa','1.25 × 10² Pa','2.5 × 10⁵ Pa','1.25 × 10⁸ Pa'],why:'nRT/V = 0.5×8.314×300/0.01.'}
+ ]},
+
+{id:'l8', wk:'Week 5', title:'Work Done by a Gas and p–V Diagrams', short:'Work & p–V diagrams',
+ big:'A gas that expands pushes something and does work. On a p–V graph, the work is an area.',
+ think:{q:'A gas goes from state i to state f by two different paths on a p–V diagram. Is the work the same?', a:'No. Work is the area under the path, and different paths enclose different areas. Work (and heat) depend on the path. Internal energy depends only on the end states.'},
+ notes:[
+  {t:'Work by an expanding gas', src:'txt', b:`<p>When a gas pushes a piston against pressure P through a distance d, the work is force × distance:</p>${EB('W = F·d = (PA)d = PΔV')}<p>More generally ${E('W = ∫ P dV')} from V<sub>i</sub> to V<sub>f</sub>.</p>`},
+  {t:'Sign conventions', src:'ext', b:`<ul><li>Gas <b>expands</b>: ΔV > 0, W > 0 (gas does work).</li><li>Gas is <b>compressed</b>: ΔV < 0, W < 0.</li><li>Volume constant (isochoric): W = 0.</li></ul><p>Your PHY 113 text and Halliday both use <b>W = work done BY the gas</b>. Some books use work done ON the gas, which flips the sign in the First Law. Check which convention your lecturer uses.</p>`},
+  {t:'Work = area under the p–V curve', src:'ext', b:`<ul><li>Constant pressure: rectangle, W = PΔV.</li><li>Cycle: net work = <b>area enclosed</b>. Clockwise = positive, anticlockwise = negative.</li></ul>`},
+  {t:'Four standard processes', src:'ext', b:`<div class="tw"><table><tr><th>Process</th><th>Held constant</th><th>Work by gas</th></tr><tr><td>Isobaric</td><td>P</td><td>PΔV</td></tr><tr><td>Isochoric</td><td>V</td><td>0</td></tr><tr><td>Isothermal</td><td>T</td><td>nRT ln(V<sub>f</sub>/V<sub>i</sub>)</td></tr><tr><td>Adiabatic</td><td>Q = 0</td><td>−ΔU = nC<sub>V</sub>(T<sub>i</sub> − T<sub>f</sub>)</td></tr></table></div>`},
+  {t:'Path dependence', src:'txt', b:`<p>Work W and heat Q both depend on the process. Their difference <b>Q − W</b> does not. That is the discovery behind the First Law (next lesson).</p>`},
+  {t:'Assumptions in the textbook model', src:'txt', b:`<ul><li>No friction between piston and cylinder.</li><li>The process is slow (reversible) so the gas is always in equilibrium.</li><li>Ideal gas: no work against intermolecular forces.</li></ul>`}
+ ],
+ examples:[
+  {t:'Constant pressure', q:'A gas at 2.0 × 10⁵ Pa expands from 1.0 × 10⁻³ m³ to 4.0 × 10⁻³ m³. Work done by the gas?', steps:['ΔV = 3.0 × 10⁻³ m³','W = PΔV = 2.0×10⁵ × 3.0×10⁻³'], ans:'W = 600 J'},
+  {t:'Isothermal doubling', q:'1 mol of ideal gas at 300 K doubles its volume isothermally. Work done?', steps:['W = nRT ln(V_f/V_i) = 1 × 8.314 × 300 × ln 2','ln 2 = 0.693'], ans:'W ≈ 1.73 kJ'},
+  {t:'Rectangular cycle', q:'A cycle runs between P = 1.0×10⁵ and 3.0×10⁵ Pa and V = 1.0×10⁻³ and 3.0×10⁻³ m³ (clockwise). Net work?', steps:['Area = ΔP × ΔV = 2.0×10⁵ × 2.0×10⁻³'], ans:'W_net = 400 J (positive, clockwise)'}
+ ],
+ mist:['Using W = PΔV when the pressure changes. Then you must integrate or find the area.','Dropping the minus sign for compression.','Forgetting to convert litres to m³ and atm to Pa.'],
+ quiz:[
+  {q:'A gas at constant 2.0×10⁵ Pa expands from 1.0×10⁻³ m³ to 4.0×10⁻³ m³. Work done by the gas is',o:['600 J','200 J','800 J','60 J'],why:'W = PΔV = 2.0×10⁵ × 3.0×10⁻³.'},
+  {q:'In an isochoric (constant volume) process, the work done by the gas is',o:['Zero','Maximum','Equal to Q','Equal to ΔU'],why:'ΔV = 0, so PΔV = 0.'},
+  {q:'On a p–V diagram, the net work done by a gas in a complete cycle is',o:['The area enclosed by the loop','Zero always','Equal to ΔU','The pressure at the start'],why:'Clockwise loops give positive net work.'},
+  {q:'When a gas is compressed, the work done by the gas is',o:['Negative','Positive','Zero','Infinite'],why:'ΔV < 0, so W < 0 (work is done on the gas).'},
+  {q:'1 mol of ideal gas at 300 K doubles its volume isothermally. Work done is about',o:['1.73 kJ','2.49 kJ','0.30 kJ','8.3 kJ'],why:'nRT ln 2 = 2494 × 0.693.'},
+  {q:'Which of these depends on the path between two states?',o:['Work done','Change in internal energy','Temperature change','Pressure change'],why:'W and Q depend on the path. ΔU depends only on the end states.'}
+ ]},
+
+{id:'l9', wk:'Weeks 5–6', title:'The First Law of Thermodynamics', short:'First law',
+ big:'Energy cannot be created or destroyed. For a gas: heat in either raises internal energy or goes out as work.',
+ think:{q:'You pump a bicycle tyre quickly. You do 300 J of work on the air and almost no heat escapes. What happens to the air’s internal energy?', a:'It rises by about 300 J, so the air warms. That is the pump getting hot: ΔU = Q − W with Q ≈ 0 and W = −300 J.'},
+ notes:[
+  {t:'Statement', src:'txt', b:`<p>Heat supplied to a system is shared between increasing its internal energy and doing external work:</p>${EB('ΔQ = ΔU + ΔW        or        ΔU = Q − W')}<ul><li><b>Q</b> > 0: heat enters the system. Q < 0: heat leaves.</li><li><b>W</b> > 0: work done <b>by</b> the system. W < 0: work done <b>on</b> it.</li><li><b>ΔU</b>: change in internal energy.</li></ul>`},
+  {t:'Why it is a law of energy conservation', src:'txt', b:`<p>It is energy conservation extended to systems that are <b>not isolated</b>: energy crosses the boundary as heat or as work. Q and W depend on the process; <b>Q − W does not</b>, so there is a state property U, the internal energy.</p>`},
+  {t:'Internal energy', src:'txt', b:`<p>The total kinetic energy of random molecular motion (plus potential energy of molecular interactions). For an <b>ideal gas</b>, U depends only on T: ΔU = nC<sub>V</sub>ΔT for <b>any</b> process.</p>`},
+  {t:'Special cases', src:'txt', b:`<div class="tw"><table><tr><th>Process</th><th>Condition</th><th>First law becomes</th></tr><tr><td>Adiabatic</td><td>Q = 0</td><td>ΔU = −W</td></tr><tr><td>Constant volume</td><td>W = 0</td><td>ΔU = Q</td></tr><tr><td>Isothermal (ideal gas)</td><td>ΔU = 0</td><td>Q = W</td></tr><tr><td>Complete cycle</td><td>ΔU = 0</td><td>Q = W (net)</td></tr><tr><td>Free expansion</td><td>Q = 0, W = 0</td><td>ΔU = 0</td></tr><tr><td>Constant pressure</td><td>W = PΔV</td><td>Q = ΔU + PΔV</td></tr></table></div>`},
+  {t:'Adiabatic expansion/compression', src:'txt', b:`<p>Expansion: the gas does work using its own internal energy, so the <b>temperature falls</b>. Compression: work done on the gas <b>raises</b> its temperature. Needs insulation or a very fast process.</p>`},
+  {t:'Free expansion', src:'ext', b:`<p>A gas rushes into a vacuum: no pressure to push against so W = 0, and insulated so Q = 0. Hence ΔU = 0 and an ideal gas keeps its temperature. It cannot be drawn as a path on a p–V diagram because it is not slow.</p>`},
+  {t:'Phase change and the First Law', src:'ext', b:`<p>Boiling 1 kg of water at 1 atm: Q = 2256 kJ, W = PΔV ≈ 169 kJ, so ΔU ≈ 2.09 MJ. About 7.5% of the heat pushes the atmosphere away. The rest separates the molecules.</p>`},
+  {t:'Other texts use a different sign', src:'ext', b:`<p>With work done <b>on</b> the system: <span class="eq">ΔU = Q + W<sub>on</sub></span>. Same physics. Always check the definition of W before you start.</p>`}
+ ],
+ examples:[
+  {t:'Heat in, work out', q:'A gas absorbs 500 J of heat and does 200 J of work. Find ΔU.', steps:['ΔU = Q − W = 500 − 200'], ans:'ΔU = +300 J (temperature rises)'},
+  {t:'Compression', q:'300 J of work is done on a gas while it loses 100 J of heat. Find ΔU.', steps:['Q = −100 J (leaves)','W = −300 J (done on the gas)','ΔU = −100 − (−300)'], ans:'ΔU = +200 J'},
+  {t:'Boiling water', q:'1.00 kg of water at 100 °C boils to steam at 1 atm (1.01×10⁵ Pa). Volume goes from 1.00×10⁻³ m³ to 1.671 m³. L_v = 2256 kJ/kg. Find W, Q and ΔU.', steps:['W = P(V_f − V_i) = 1.01×10⁵ × 1.670 ≈ 169 kJ','Q = mL_v = 2256 kJ','ΔU = Q − W = 2256 − 169'], ans:'ΔU ≈ 2090 kJ = 2.09 MJ'}
+ ],
+ mist:['Mixing sign conventions between textbooks.','Treating ΔU = Q in every process. That is only true at constant volume.','Using ΔU = 0 for an adiabatic process. Adiabatic means Q = 0, and ΔU = −W.'],
+ quiz:[
+  {q:'A gas absorbs 500 J of heat and does 200 J of work. Its internal energy changes by',o:['+300 J','+700 J','−300 J','−700 J'],why:'ΔU = Q − W = 500 − 200.'},
+  {q:'300 J of work is done on a gas and it loses 100 J of heat. ΔU is',o:['+200 J','−400 J','+400 J','−200 J'],why:'ΔU = −100 − (−300) = +200 J.'},
+  {q:'In an adiabatic expansion of an ideal gas the temperature',o:['Falls','Rises','Stays constant','Doubles'],why:'Q = 0 so ΔU = −W < 0.'},
+  {q:'In a free expansion of an ideal gas into a vacuum',o:['Q = 0, W = 0, ΔU = 0','Q > 0, W = 0','Q = 0, W > 0','ΔU > 0'],why:'Insulated and nothing to push against.'},
+  {q:'At constant volume the First Law reduces to',o:['ΔU = Q','ΔU = −W','Q = W','ΔU = 0'],why:'W = PΔV = 0.'},
+  {q:'Over one complete cycle, the net heat absorbed by the gas equals',o:['The net work done by the gas','Zero','The change in internal energy','The pressure'],why:'ΔU = 0 over a cycle, so Q = W.'},
+  {q:'For an ideal gas during an isothermal expansion',o:['The heat absorbed equals the work done','The heat absorbed is zero','Internal energy increases','The pressure is constant'],why:'ΔU = 0 so Q = W.'},
+  {q:'When water boils at 1 atm, roughly what fraction of the heat goes into work against the atmosphere?',o:['About 7.5%','About 50%','About 90%','Nearly 100%'],why:'169 kJ of 2256 kJ is about 7.5%.'}
+ ]},
+
+{id:'l10', wk:'Week 6', title:'Molar Heat Capacities, Isothermal and Adiabatic Changes', short:'Molar heat capacities',
+ big:'A gas heated at constant pressure needs more heat than one heated at constant volume, because part of the heat escapes as work.',
+ think:{q:'You want to raise the temperature of 1 mol of gas by 1 K. Does it take more heat if the lid is fixed, or if the lid can lift?', a:'More with the lid free (constant pressure). At fixed volume all the heat raises U. With a free lid some heat is spent pushing the lid up. That extra amount is R per mole: C_P − C_V = R.'},
+ notes:[
+  {t:'Moles and molar heat capacity', src:'txt', b:`<p>Number of moles: <span class="eq">n = m/M</span>. Starting from Q = mcΔθ and m = nM:</p>${EB('Q = nCΔθ        C = Mc        (J mol⁻¹ K⁻¹)')}<p>Small <b>c</b> = specific heat (per kg). Capital <b>C</b> = molar heat capacity (per mole).</p>`},
+  {t:'Constant volume: C_V', src:'txt', b:`<p>No work is done, so all the heat raises internal energy:</p>${EB('Q = nC_VΔT = ΔU')}<p>For an ideal gas this ΔU = nC_VΔT holds for <b>any</b> process, because U depends only on T.</p>`},
+  {t:'Constant pressure: C_P', src:'txt', b:`<p>Heat raises U <i>and</i> does work PΔV = nRΔT:</p>${EB('Q = nC_PΔT = nC_VΔT + nRΔT')}${EB('C_P − C_V = R')}<p>So C_P > C_V for gases. For solids and liquids, volume change is tiny and C_P ≈ C_V. For real gases C_P − C_V > R because of work against molecular attraction.</p>`},
+  {t:'Ratio γ and typical values', src:'ext', b:`<p><span class="eq">γ = C_P/C_V</span></p><div class="tw"><table><tr><th>Gas type</th><th>C_V</th><th>C_P</th><th>γ</th></tr><tr><td>Monatomic (He, Ne)</td><td>3R/2 ≈ 12.5</td><td>5R/2 ≈ 20.8</td><td>1.67</td></tr><tr><td>Diatomic (N₂, O₂, air)</td><td>5R/2 ≈ 20.8</td><td>7R/2 ≈ 29.1</td><td>1.40</td></tr></table></div><p>Units of C: J mol⁻¹ K⁻¹.</p>`},
+  {t:'Isothermal change', src:'txt', b:`<p>Temperature constant, so ΔU = 0 and Q = W. The ideal gas follows Boyle’s law: <span class="eq">PV = constant</span>. Heat supplied equals the external work done.</p>`},
+  {t:'Adiabatic change', src:'txt', b:`<p>No heat in or out (insulation or very fast). Q = 0 so PΔV = −ΔU. Expansion cools the gas; compression heats it.</p>${EB('PV^γ = constant        TV^(γ−1) = constant')}<p>Valid for reversible changes: no friction, no eddies in the gas.</p>`},
+  {t:'Adiabatic work', src:'ext', b:`<p><span class="eq">W = (P<sub>i</sub>V<sub>i</sub> − P<sub>f</sub>V<sub>f</sub>)/(γ − 1) = nC<sub>V</sub>(T<sub>i</sub> − T<sub>f</sub>)</span>. An adiabat is steeper than an isotherm on a p–V diagram.</p>`},
+  {t:'Applications', src:'ext', b:`<ul><li>Diesel engine: rapid compression heats air enough to ignite fuel.</li><li>Refrigerators and aerosol cans: rapid expansion cools the gas.</li></ul>`}
+ ],
+ examples:[
+  {t:'Self-assessment from the course text', q:'C_P of a gas is 28.5 J mol⁻¹ K⁻¹. Find C_V.', steps:['C_V = C_P − R = 28.5 − 8.31'], ans:'C_V ≈ 20.2 J mol⁻¹ K⁻¹'},
+  {t:'Heating at constant volume', q:'2 mol of a monatomic ideal gas is heated from 300 K to 400 K at constant volume. Find Q, W, ΔU.', steps:['C_V = 3R/2 = 12.47 J/mol·K','Q = nC_VΔT = 2 × 12.47 × 100','W = 0'], ans:'Q = ΔU ≈ 2.49 kJ, W = 0'},
+  {t:'Same gas at constant pressure', q:'Now heat the same 2 mol from 300 K to 400 K at constant pressure. Find Q, W, ΔU.', steps:['C_P = 5R/2 = 20.79 → Q = 2 × 20.79 × 100 ≈ 4157 J','W = nRΔT = 2 × 8.314 × 100 ≈ 1663 J','ΔU = Q − W = 4157 − 1663'], ans:'ΔU ≈ 2.49 kJ (same as before, since ΔT is the same)'},
+  {t:'Adiabatic compression of air', q:'Air (γ = 1.4) at 300 K is compressed adiabatically to 1/8 of its volume. Final temperature?', steps:['T₂ = T₁(V₁/V₂)^(γ−1) = 300 × 8^0.4','8^0.4 ≈ 2.30'], ans:'T₂ ≈ 690 K (about 416 °C)'}
+ ],
+ mist:['Using C_P when the volume is fixed, or vice versa.','Using the adiabatic formulas for an isothermal change.','Using °C in TV^(γ−1) = constant.'],
+ quiz:[
+  {q:'For an ideal gas, C_P − C_V equals',o:['R','R/2','2R','γ'],why:'Mayer’s relation. The extra heat at constant P does the work nRΔT.'},
+  {q:'C_P = 28.5 J mol⁻¹ K⁻¹. Taking R = 8.31, C_V is',o:['20.2 J mol⁻¹ K⁻¹','36.8 J mol⁻¹ K⁻¹','28.5 J mol⁻¹ K⁻¹','8.31 J mol⁻¹ K⁻¹'],why:'C_V = 28.5 − 8.31 = 20.19.'},
+  {q:'For a monatomic ideal gas, γ is',o:['5/3','7/5','3/2','1'],why:'C_P/C_V = (5R/2)/(3R/2).'},
+  {q:'2 mol of monatomic ideal gas is heated by 100 K at constant volume. Heat required is about',o:['2.49 kJ','4.16 kJ','1.66 kJ','0.25 kJ'],why:'Q = 2 × (3/2)(8.314) × 100.'},
+  {q:'Compared with heating at constant volume, heating the same gas by the same ΔT at constant pressure needs',o:['More heat, because some is used as work','Less heat','The same heat','No heat'],why:'Extra heat = nRΔT.'},
+  {q:'During an adiabatic compression of a gas, its temperature',o:['Rises','Falls','Stays constant','Becomes zero'],why:'Work done on the gas raises its internal energy.'},
+  {q:'Air (γ = 1.4) at 300 K is compressed adiabatically to 1/8 volume. T₂ is about',o:['690 K','2400 K','300 K','150 K'],why:'T₂ = 300 × 8^0.4 ≈ 300 × 2.3.'},
+  {q:'For an adiabatic change of an ideal gas, which relation holds?',o:['PV^γ = constant','PV = constant','P/T = constant','V/T = constant'],why:'PV = constant is isothermal.'}
+ ]}
+];
+
+/* ---------- EXTRA PRACTICE QUESTIONS (o[0] is the correct option; shuffled on screen) ---------- */
+const MORE = {
+l1:[
+ {q:'On the molecular scale, temperature is a measure of the',o:['Average random kinetic energy of the molecules','Total energy of all the molecules','Number of molecules present','Potential energy between the molecules only'],why:'Temperature does not depend on how many molecules there are, only on their average kinetic energy.'},
+ {q:'Two objects in thermal contact show no net heat flow between them. They are in',o:['Thermal equilibrium','Thermal expansion','Adiabatic contact','A phase change'],why:'No net flow means equal temperatures: thermal equilibrium.'},
+ {q:'A cup of coffee is at 80 °C and a large lake is at 15 °C. Which statement is correct?',o:['The coffee has the higher temperature, the lake has more internal energy','The coffee has both the higher temperature and more internal energy','The lake has the higher temperature','They have equal internal energy'],why:'Internal energy depends on mass as well as temperature.'},
+ {q:'Which of these is a property (state function) of a body rather than a process?',o:['Internal energy','Heat transferred','Work done','Heat flow rate'],why:'Heat and work describe energy transfer. Internal energy describes the body.'},
+ {q:'Heat flows spontaneously from',o:['A higher temperature body to a lower temperature body','A body with more mass to one with less mass','A body with less energy to one with more','A cold body to a hot body'],why:'The direction is set by temperature difference only.'},
+ {q:'The triple point of water is defined as exactly',o:['273.16 K','273.15 K','0 K','373.15 K'],why:'Ice, liquid water and vapour coexist at 273.16 K (0.01 °C).'},
+ {q:'On a mountain top the boiling point of water is',o:['Below 100 °C','Above 100 °C','Exactly 100 °C','Below 0 °C'],why:'Lower air pressure lowers the boiling point. The steam point is defined at 1 atm.'},
+ {q:'The SI unit of heat is the',o:['Joule','Kelvin','Watt','Pascal'],why:'Heat is energy, so it is measured in joules.'}
+],
+l2:[
+ {q:'68 °F is equal to',o:['20 °C','36 °C','44 °C','15 °C'],why:'(5/9)(68 − 32) = (5/9)(36) = 20 °C.'},
+ {q:'−10 °C expressed in °F is',o:['14 °F','−18 °F','22 °F','−50 °F'],why:'(9/5)(−10) + 32 = −18 + 32 = 14.'},
+ {q:'Normal body temperature, 98.6 °F, is',o:['37 °C','36 °C','38 °C','32 °C'],why:'(5/9)(98.6 − 32) = 37.'},
+ {q:'25 °C in kelvin is about',o:['298 K','248 K','25 K','373 K'],why:'25 + 273.15 = 298.15 K.'},
+ {q:'A temperature rise of 45 F° is a rise of how many kelvin?',o:['25 K','81 K','45 K','13 K'],why:'1 K = 1.8 F°, so 45/1.8 = 25 K.'},
+ {q:'A constant-volume gas thermometer reads 80.0 kPa at the ice point and 109.3 kPa at the steam point. At 94.65 kPa the temperature is',o:['50 °C','45 °C','60 °C','75 °C'],why:'(94.65 − 80.0)/(109.3 − 80.0) × 100 = 50 °C.'},
+ {q:'Mercury is a good thermometric liquid mainly because it',o:['Expands fairly uniformly and does not wet the glass','Has a very high specific heat','Freezes at 0 °C','Is transparent'],why:'It also conducts well and has a low specific heat, so it responds quickly.'},
+ {q:'An alcohol thermometer is preferred over mercury for very low temperatures because',o:['Alcohol freezes at a much lower temperature','Alcohol expands less','Alcohol is a better conductor','Mercury is colourless'],why:'Mercury freezes at −39 °C, alcohol near −115 °C.'},
+ {q:'Compared with a Celsius degree, a kelvin is',o:['The same size','1.8 times larger','1.8 times smaller','273 times larger'],why:'Both scales divide the ice to steam interval into 100 parts.'}
+],
+l3:[
+ {q:'How much heat raises 0.25 kg of water from 20 °C to 100 °C? (c = 4186 J/kg·K)',o:['8.4 × 10⁴ J','2.1 × 10⁴ J','8.4 × 10⁵ J','3.4 × 10³ J'],why:'Q = 0.25 × 4186 × 80 = 83 720 J.'},
+ {q:'The heat capacity of 0.50 kg of water (c = 4186 J/kg·K) is',o:['2093 J/K','8372 J/K','4186 J/K','209 J/K'],why:'C = mc = 0.5 × 4186.'},
+ {q:'0.10 kg of copper (c = 390 J/kg·K) cools by 80 K. Heat released is',o:['3120 J','312 J','31 200 J','390 J'],why:'Q = 0.1 × 390 × 80.'},
+ {q:'4200 J raises the temperature of 0.50 kg of a liquid by 10 K. Its specific heat capacity is',o:['840 J/kg·K','420 J/kg·K','2100 J/kg·K','8400 J/kg·K'],why:'c = Q/(mΔT) = 4200/(0.5 × 10).'},
+ {q:'A 2 kW kettle heats 1.5 kg of water from 20 °C to 100 °C. Ignoring losses, the time taken is about',o:['251 s','125 s','500 s','60 s'],why:'Q = 1.5 × 4186 × 80 = 5.02×10⁵ J. t = Q/P = 251 s.'},
+ {q:'1 kg of lead (c = 130) and 1 kg of water each absorb 1000 J. Which warms more?',o:['Lead','Water','Both warm equally','Neither warms'],why:'ΔT = Q/(mc), so the lower c gives the larger rise.'},
+ {q:'0.50 kg of water at 20 °C is mixed with 0.20 kg of water at 90 °C. Final temperature?',o:['40 °C','55 °C','45 °C','35 °C'],why:'(0.5×20 + 0.2×90)/0.7 = 28/0.7 = 40 °C.'},
+ {q:'In a calorimetry experiment, ignoring the heat absorbed by the calorimeter makes the calculated specific heat of the hot metal',o:['Too low','Too high','Unchanged','Negative'],why:'Some of the heat lost by the metal went into the calorimeter, so the water alone appears to gain too little.'}
+],
+l4:[
+ {q:'A 1.0 m aluminium rod (α = 24×10⁻⁶ /K) is heated by 50 K. The increase in length is',o:['1.2 mm','2.4 mm','0.12 mm','12 mm'],why:'ΔL = 24×10⁻⁶ × 1.0 × 50 = 1.2×10⁻³ m.'},
+ {q:'A copper plate of area 0.50 m² (α = 17×10⁻⁶ /K) is heated by 100 K. Its area increases by',o:['17 cm²','8.5 cm²','34 cm²','1.7 cm²'],why:'ΔA = 2αAΔT = 2 × 17×10⁻⁶ × 0.5 × 100 = 1.7×10⁻³ m².'},
+ {q:'A 5.000 m rod (α = 2.0×10⁻⁵ /K) is heated by 100 K. Its new length is',o:['5.010 m','5.100 m','5.001 m','5.200 m'],why:'L = 5(1 + 2×10⁻³) = 5.010 m.'},
+ {q:'200 cm³ of mercury (β = 1.8×10⁻⁴ /K) is warmed by 50 K. The volume increase is',o:['1.8 cm³','0.18 cm³','18 cm³','3.6 cm³'],why:'ΔV = 1.8×10⁻⁴ × 200 × 50 = 1.8 cm³.'},
+ {q:'Gaps are left between sections of railway line to',o:['Allow for expansion on hot days','Reduce friction','Allow water to drain','Reduce noise only'],why:'Without gaps the rails would buckle as they expand.'},
+ {q:'Pyrex glass resists cracking when heated suddenly because it has',o:['A low coefficient of expansion','A high coefficient of expansion','A high density','A high melting point only'],why:'Low α means little differential expansion between hot and cold regions.'},
+ {q:'A brass ball just passes through a brass ring. If only the ball is heated, it will',o:['Not pass through','Pass through more easily','Pass through unchanged','Shrink'],why:'The ball expands while the ring stays the same size.'},
+ {q:'Water pipes can burst in freezing weather because water',o:['Expands on freezing','Contracts on freezing','Becomes denser as ice','Evaporates'],why:'Ice is less dense than water at 0 °C, so it takes up more volume.'},
+ {q:'Which liquid in the list has the largest coefficient of volume expansion?',o:['Ethanol, 1.1×10⁻³ /K','Mercury, 1.8×10⁻⁴ /K','Water, 2.1×10⁻⁴ /K','Glass, 2.7×10⁻⁵ /K'],why:'Compare powers of ten: 10⁻³ is the largest.'}
+],
+l5:[
+ {q:'Heat needed to boil away 0.50 kg of water already at 100 °C is (L_v = 2.26×10⁶ J/kg)',o:['1.13 × 10⁶ J','4.52 × 10⁶ J','2.26 × 10⁶ J','1.13 × 10⁵ J'],why:'Q = mL = 0.5 × 2.26×10⁶.'},
+ {q:'Heat released when 0.10 kg of steam condenses to water at 100 °C is',o:['2.26 × 10⁵ J','2.26 × 10⁶ J','2.26 × 10⁴ J','4.19 × 10⁴ J'],why:'Q = 0.1 × 2.26×10⁶.'},
+ {q:'A 200 W heater melts 0.10 kg of ice already at 0 °C. Time taken (L_f = 3.34×10⁵ J/kg)?',o:['167 s','33 s','334 s','1670 s'],why:'t = mL/P = 0.1 × 3.34×10⁵ / 200.'},
+ {q:'Heat removed to freeze 3.0 kg of water at 0 °C is about',o:['1.0 × 10⁶ J','1.1 × 10⁵ J','3.4 × 10⁵ J','1.0 × 10⁷ J'],why:'Q = 3 × 3.34×10⁵ ≈ 1.0×10⁶ J.'},
+ {q:'The flat parts of a heating curve show',o:['Phase changes','Rising specific heat','Heat loss to the surroundings','Zero heat input'],why:'Heat is being added but goes into the change of state, not temperature.'},
+ {q:'L_v for water is much larger than L_f because on vaporizing the molecules',o:['Are completely separated and push back the atmosphere','Gain more mass','Lose their bonds partly','Change their size'],why:'Fusion only loosens the bonds. Vaporization removes them and the vapour expands against the atmosphere.'},
+ {q:'Heat required to take 0.10 kg of water at 20 °C to steam at 100 °C is about',o:['2.6 × 10⁵ J','3.3 × 10⁴ J','2.3 × 10⁵ J','2.3 × 10⁶ J'],why:'Warm: 0.1 × 4186 × 80 = 33 488 J. Boil: 0.1 × 2.26×10⁶ = 226 000 J. Total ≈ 2.6×10⁵ J.'},
+ {q:'Evaporation cools a liquid because',o:['The fastest molecules leave, lowering the average kinetic energy','The liquid loses mass','The pressure rises','The latent heat is zero'],why:'Only the most energetic molecules escape the surface.'},
+ {q:'0.1 kg of ice at 0 °C cools a drink more than 0.1 kg of water at 0 °C because the ice also',o:['Absorbs latent heat when it melts','Has a higher specific heat','Is denser','Is colder than 0 °C'],why:'Melting absorbs 3.34×10⁵ J/kg with no temperature rise.'}
+],
+l6:[
+ {q:'Copper rod: k = 390 W/m·K, A = 1.0×10⁻⁴ m², L = 1.0 m, ΔT = 50 K. Heat flow rate?',o:['1.95 W','19.5 W','195 W','0.195 W'],why:'H = 390 × 1.0×10⁻⁴ × 50 / 1.0.'},
+ {q:'If the cross-sectional area of a conducting rod is doubled (same L and ΔT), the heat flow rate',o:['Doubles','Halves','Stays the same','Quadruples'],why:'H is proportional to A.'},
+ {q:'The temperature of a radiating body rises from 300 K to 450 K. The radiated power increases by a factor of about',o:['5','1.5','2.3','16'],why:'(450/300)⁴ = 1.5⁴ ≈ 5.1.'},
+ {q:'Room heaters work well when placed low in a room because',o:['Warm air rises and circulates by convection','Heat travels downward','Air has a high k','Floors absorb radiation'],why:'The heated air rises, and cooler air sinks to the heater, setting up a current.'},
+ {q:'A woollen jumper keeps you warm mainly because it',o:['Traps air, which is a poor conductor','Produces heat','Has high specific heat','Reflects all radiation'],why:'Trapped air has very low k and cannot circulate.'},
+ {q:'During the day a sea breeze blows',o:['From sea to land','From land to sea','Upward only','Along the coast only'],why:'Land warms faster, its air rises and cooler sea air moves in to replace it.'},
+ {q:'A metal spoon feels colder than a wooden spoon at the same temperature because metal',o:['Conducts heat away from your hand faster','Is at a lower temperature','Has a lower specific heat','Radiates more'],why:'Higher k removes heat from your skin more quickly.'},
+ {q:'Dark, rough surfaces are',o:['Good absorbers and good emitters of radiation','Poor absorbers and poor emitters','Good absorbers but poor emitters','Poor absorbers but good emitters'],why:'A good absorber is also a good emitter.'},
+ {q:'The SI unit of thermal conductivity is',o:['W m⁻¹ K⁻¹','J kg⁻¹ K⁻¹','W m⁻² K⁻⁴','J m⁻¹'],why:'From H = kAΔT/L.'}
+],
+l7:[
+ {q:'4.0 L of gas at 1 atm and 27 °C is taken to 2 atm and 127 °C. New volume?',o:['2.67 L','1.5 L','4.0 L','8.0 L'],why:'V₂ = 1×4×400/(300×2) = 2.67 L.'},
+ {q:'At 0 °C and 1 atm, 22.4 L of an ideal gas contains',o:['1 mol','2 mol','0.5 mol','22.4 mol'],why:'Molar volume at standard conditions.'},
+ {q:'A gas at 300 K and 2 atm is heated at constant volume to 450 K. Its pressure becomes',o:['3 atm','1.33 atm','4.5 atm','2 atm'],why:'P₂ = 2 × 450/300.'},
+ {q:'At constant temperature, doubling the pressure of an ideal gas makes its volume',o:['Half','Double','The same','One quarter'],why:'PV = constant.'},
+ {q:'2.0 L of gas at 0 °C is heated at constant pressure to 273 °C. The volume becomes about',o:['4.0 L','2.0 L','8.0 L','1.0 L'],why:'Kelvin temperature doubles from 273 K to 546 K, so V doubles.'},
+ {q:'1.0×10⁵ Pa, 0.0249 m³ and 300 K corresponds to about how many moles?',o:['1.0','0.10','10','100'],why:'n = PV/RT = 2490/(8.314 × 300) ≈ 1.0 mol.'},
+ {q:'Avogadro’s number is about',o:['6.02 × 10²³ per mole','1.38 × 10⁻²³ per mole','8.31 per mole','22.4 per mole'],why:'N_A = 6.02×10²³ mol⁻¹.'},
+ {q:'The average translational kinetic energy per molecule at 300 K is (k = 1.38×10⁻²³ J/K)',o:['6.2 × 10⁻²¹ J','4.1 × 10⁻²¹ J','1.2 × 10⁻²⁰ J','6.2 × 10⁻¹⁸ J'],why:'(3/2)kT = 1.5 × 1.38×10⁻²³ × 300.'},
+ {q:'A tyre gauge reads 200 kPa (gauge). With atmospheric pressure 101 kPa, the absolute pressure is about',o:['301 kPa','99 kPa','200 kPa','101 kPa'],why:'Absolute = gauge + atmospheric. Gas laws need absolute pressure.'}
+],
+l8:[
+ {q:'A gas at a constant 1.0×10⁵ Pa is compressed from 3.0×10⁻³ m³ to 1.0×10⁻³ m³. Work done by the gas is',o:['−200 J','+200 J','−300 J','0'],why:'W = PΔV = 1.0×10⁵ × (−2.0×10⁻³). Negative, so work is done on the gas.'},
+ {q:'A gas expands at 1.0 atm (1.013×10⁵ Pa) from 2.0 L to 5.0 L. Work done by the gas is about',o:['304 J','101 J','507 J','3.0 J'],why:'ΔV = 3.0×10⁻³ m³, so W = 1.013×10⁵ × 3.0×10⁻³.'},
+ {q:'A p–V cycle traversed anticlockwise gives a net work done by the gas that is',o:['Negative','Positive','Zero','Equal to Q'],why:'Clockwise = positive. Anticlockwise = negative, so net work is done on the gas.'},
+ {q:'A vertical line on a p–V diagram represents',o:['An isochoric process','An isobaric process','An isothermal process','An adiabatic process'],why:'Volume is constant along it, so W = 0.'},
+ {q:'In an isothermal compression of an ideal gas the work done by the gas is',o:['Negative','Positive','Zero','Equal to ΔU'],why:'V decreases, so W = nRT ln(V_f/V_i) < 0.'},
+ {q:'1 mol of ideal gas at 400 K expands isothermally to four times its volume. W is about (ln 4 = 1.386)',o:['4.6 kJ','3.3 kJ','1.4 kJ','13 kJ'],why:'W = nRT ln 4 = 8.314 × 400 × 1.386 ≈ 4610 J.'},
+ {q:'A gas goes in a straight line from (1.0×10⁻³ m³, 1.0×10⁵ Pa) to (3.0×10⁻³ m³, 3.0×10⁵ Pa). Work done by the gas is',o:['400 J','200 J','600 J','800 J'],why:'Area under the line = average pressure × ΔV = 2.0×10⁵ × 2.0×10⁻³.'},
+ {q:'A piston of area 0.010 m² moves 0.20 m against a constant pressure of 1.0×10⁵ Pa. Work done by the gas is',o:['200 J','20 J','2000 J','2 J'],why:'W = PAd = 1.0×10⁵ × 0.010 × 0.20.'},
+ {q:'The work done by a gas between two states depends on',o:['The path taken','Only the initial state','Only the final state','The path only for ideal gases'],why:'Work is the area under the particular curve.'}
+],
+l9:[
+ {q:'A system absorbs 1000 J of heat and 400 J of work is done on it. ΔU is',o:['+1400 J','+600 J','−600 J','−1400 J'],why:'ΔU = Q − W = 1000 − (−400).'},
+ {q:'600 J of heat is added to a gas held at constant volume. ΔU is',o:['+600 J','0','+300 J','−600 J'],why:'W = 0, so ΔU = Q.'},
+ {q:'An ideal gas absorbs 250 J of heat during an isothermal expansion. Work done by the gas is',o:['250 J','0','500 J','125 J'],why:'ΔU = 0 so W = Q.'},
+ {q:'150 J of work is done on a gas in an adiabatic compression. ΔU is',o:['+150 J','−150 J','0','+300 J'],why:'Q = 0 and W = −150 J, so ΔU = −W = +150 J.'},
+ {q:'In one cycle a gas absorbs 800 J and rejects 500 J of heat. The net work done by the gas is',o:['300 J','1300 J','500 J','800 J'],why:'ΔU = 0 over a cycle, so W = Q_net = 800 − 500.'},
+ {q:'A gas loses 200 J of heat and does 100 J of work. ΔU is',o:['−300 J','−100 J','+100 J','+300 J'],why:'ΔU = Q − W = −200 − 100.'},
+ {q:'Which of the following is a state function?',o:['Internal energy','Heat','Work','Heat and work'],why:'Only internal energy depends solely on the state of the system.'},
+ {q:'A gas absorbs 700 J at constant pressure and expands, doing 200 J of work. ΔU is',o:['+500 J','+900 J','−500 J','+700 J'],why:'ΔU = 700 − 200.'},
+ {q:'A free expansion cannot be drawn as a curve on a p–V diagram because',o:['It is too fast for the gas to be in equilibrium at each step','Its work is infinite','The pressure is zero','The volume is constant'],why:'Pressure and temperature are not uniform during the rush into the vacuum.'},
+ {q:'The first law of thermodynamics is a statement of',o:['Conservation of energy','Conservation of momentum','Conservation of mass only','The direction of heat flow'],why:'It extends energy conservation to systems exchanging heat and work.'}
+],
+l10:[
+ {q:'The number of moles in 64 g of oxygen (M = 32 g/mol) is',o:['2','0.5','32','2048'],why:'n = m/M = 64/32.'},
+ {q:'The molar heat capacity at constant volume of a diatomic ideal gas is about',o:['20.8 J mol⁻¹ K⁻¹','12.5 J mol⁻¹ K⁻¹','29.1 J mol⁻¹ K⁻¹','8.31 J mol⁻¹ K⁻¹'],why:'C_V = 5R/2.'},
+ {q:'3 mol of a diatomic ideal gas (C_V = 20.8 J/mol·K) is heated by 50 K at constant volume. Heat needed is about',o:['3120 J','1040 J','7800 J','312 J'],why:'Q = nC_VΔT = 3 × 20.8 × 50.'},
+ {q:'1 mol of ideal gas is heated by 1 K at constant pressure. The work it does is',o:['R = 8.31 J','C_V','Zero','2R'],why:'W = PΔV = nRΔT.'},
+ {q:'For real gases, C_P − C_V is',o:['Greater than R','Less than R','Exactly R','Zero'],why:'Extra work is done against intermolecular attraction.'},
+ {q:'The value of γ for a diatomic ideal gas is',o:['7/5 = 1.4','5/3 = 1.67','3/2','1'],why:'(7R/2)/(5R/2).'},
+ {q:'A diatomic gas (γ = 1.4) at 1.0 atm is compressed adiabatically to half its volume. The final pressure is about',o:['2.6 atm','2.0 atm','1.4 atm','4.0 atm'],why:'P₂ = P₁(V₁/V₂)^γ = 2^1.4 ≈ 2.64.'},
+ {q:'In an adiabatic expansion the gas does 500 J of work. Its internal energy changes by',o:['−500 J','+500 J','0','+1000 J'],why:'ΔU = −W.'},
+ {q:'Heat required to warm 1 mol of a monatomic ideal gas by 10 K at constant pressure is about',o:['208 J','125 J','83 J','312 J'],why:'Q = C_PΔT = (5R/2)(10) = 20.8 × 10.'},
+ {q:'For solids and liquids C_P ≈ C_V because',o:['Their volume changes very little when heated','They have no internal energy','They do no work','They have no specific heat'],why:'Tiny ΔV means almost no work PΔV is done.'}
+]
+};
+LESSONS.forEach(l=>{l.more=MORE[l.id]||[]});
+
+/* ---------- Formula sheet ---------- */
+const FORMULAS = [
+ ['Temperature','T_F = (9/5)T_C + 32  ·  T_K = T_C + 273.15  ·  θ = (X_θ − X₀)/(X₁₀₀ − X₀) × 100'],
+ ['Heat capacity','C = Q/ΔT  ·  Q = mcΔT  ·  Q = nCΔT  ·  1 cal = 4.186 J'],
+ ['Calorimetry','Heat lost = heat gained  ·  T_f = Σ(mcT)/Σ(mc)'],
+ ['Linear / area / volume expansion','ΔL = αL₀ΔT  ·  ΔA = 2αA₀ΔT  ·  ΔV = βV₀ΔT, β ≈ 3α'],
+ ['Latent heat','Q = mL  ·  Pt = mL  ·  L_f(ice) = 3.34×10⁵ J/kg  ·  L_v(water) = 2.26×10⁶ J/kg'],
+ ['Conduction','H = Q/t = kAΔT/L'],
+ ['Radiation','P = eσAT⁴  ·  σ = 5.67×10⁻⁸ W m⁻² K⁻⁴  ·  net: eσA(T⁴ − T_s⁴)'],
+ ['Gas laws','PV = const (T)  ·  V/T = const (P)  ·  P/T = const (V)  ·  PV = nRT, R = 8.314'],
+ ['Work by gas','W = ∫P dV  ·  const P: W = PΔV  ·  isothermal: nRT ln(V_f/V_i)'],
+ ['First law','ΔU = Q − W (ΔQ = ΔU + ΔW)'],
+ ['Special cases','Adiabatic: ΔU = −W  ·  Isochoric: ΔU = Q  ·  Isothermal: Q = W  ·  Cycle: Q = W'],
+ ['Molar heat capacities','Q = nC_VΔT (const V)  ·  Q = nC_PΔT (const P)  ·  C_P − C_V = R  ·  γ = C_P/C_V'],
+ ['Adiabatic ideal gas','PV^γ = const  ·  TV^(γ−1) = const  ·  W = (P_iV_i − P_fV_f)/(γ − 1)']
+];
+
+/* ---------- storage (per-viewer convenience only) ---------- */
+
+const CH={l1:'Week 6–10 slides 1–6 · PHY 113 Unit 1',l2:'Slides 7–13 · PHY 113 Units 1–2',l3:'Slides 22–30 · PHY 113 Unit 3',l4:'Slides 14–21 · PHY 113 Unit 4',l5:'Slides 31–50 · PHY 113 Unit 3',l6:'Slides 51–58 · PHY 113 Module 2',l7:'Week 11–12 slides 1–14 · PHY 113 Unit 5',l8:'Week 13–15 slides 10–12, 19–21',l9:'Week 13–15 slides 4–26',l10:'PHY 113 Module 2 Unit 1'};
+LESSONS.forEach(l=>{if(CH[l.id]){l.blk='mid';l.ch=CH[l.id]}});
+LESSONS.push(
+{id:'l11',wk:'Week 8',blk:'fin',title:'Second Law and Heat Engines',short:'Heat engines',ch:'Week 13–15 slides 28–51 · Halliday Ch. 20',
+ big:'Heat will not turn fully into work. An engine needs a hot source and a cold sink, and the cold sink always gets some heat.',
+ think:{q:'Braking turns all of a car’s kinetic energy into heat. Why can’t we run that backwards and turn all the heat into motion?',a:'Energy conservation allows it, but the second law forbids it. Work → heat is easy; heat → work needs a temperature difference, and some heat must be rejected to the cold reservoir.'},
+ notes:[
+ {t:'Statements of the second law',src:'lec',b:`<ul><li>Heat flows spontaneously from hot to cold, never the reverse.</li><li>No cyclic engine can turn heat completely into work.</li><li>Natural processes are irreversible; reversible ones are idealised.</li></ul>`},
+ {t:'Heat engine and efficiency',src:'lec',b:`<p>Per cycle ΔU = 0. Engine takes Q<sub>H</sub> from the hot reservoir, does W, rejects Q<sub>L</sub>.</p>${EB('W = Q<sub>H</sub> − Q<sub>L</sub> , e = W/Q<sub>H</sub> = 1 − Q<sub>L</sub>/Q<sub>H</sub>')}<p>Efficiency is always below 1.</p>`,c:{q:'An engine takes 500 J and rejects 400 J per cycle. Its efficiency is',o:['20%','80%','25%','100%'],why:'W = 100 J, e = 100/500.'}},
+ {t:'Carnot engine',src:'lec',b:`<p>Four reversible steps: isothermal expansion, adiabatic expansion, isothermal compression, adiabatic compression.</p>${EB('e<sub>Carnot</sub> = 1 − T<sub>C</sub>/T<sub>H</sub> (kelvin!)')}<p>No real engine beats it. 100% would need T<sub>C</sub> = 0 K, which is impossible.</p>`,c:{q:'A Carnot engine runs between 600 K and 300 K. Its efficiency is',o:['50%','100%','33%','200%'],why:'1 − 300/600 = 0.5.'}},
+ {t:'Thermal pollution',src:'lec',b:`<p>The rejected heat Q<sub>L</sub> must be absorbed by the environment. It follows from the second law and can only be cut by using less energy.</p>`}],
+ examples:[{t:'Truck engine (slide 49)',q:'Per cycle an engine takes in 10 000 J and does 2000 J of work, at 25 cycles/s, with fuel giving 5.0×10⁴ J/g. Find e, Q<sub>L</sub>, power and fuel per second.',steps:['e = 2000/10 000 = 0.20.','Q<sub>L</sub> = 10 000 − 2000 = 8000 J.','P = 2000 × 25 = 5.0×10⁴ W.','Fuel per cycle = 10 000/5.0×10⁴ = 0.20 g, so 5.0 g/s (18 kg/h).'],ans:'20%, 8000 J, 50 kW, 5.0 g/s.'}],
+ mist:['Using °C in e = 1 − T<sub>C</sub>/T<sub>H</sub>. Always convert to kelvin.','Thinking Q<sub>L</sub> is wasted by bad design only. Even a perfect engine must reject heat.'],
+ quiz:[{q:'Efficiency of a heat engine is',o:['W/Q<sub>H</sub>','Q<sub>H</sub>/W','Q<sub>L</sub>/Q<sub>H</sub>','W/Q<sub>L</sub>'],why:'Work out over heat in.'},
+ {q:'Carnot efficiency between 500 K and 300 K is',o:['40%','60%','83%','20%'],why:'1 − 300/500 = 0.40.'},
+ {q:'Over one complete cycle, the change in internal energy of the working substance is',o:['Zero','Equal to W','Equal to Q<sub>H</sub>','Equal to Q<sub>L</sub>'],why:'It returns to its initial state.'},
+ {q:'Which is impossible by the second law?',o:['A cyclic engine converting all its heat input to work','A refrigerator with work input','Heat flowing hot to cold','Friction turning work to heat'],why:'Complete conversion of heat to work in a cycle is forbidden.'}],
+ more:[{q:'A Carnot engine has T<sub>H</sub> = 400 K and 25% efficiency. T<sub>C</sub> is',o:['300 K','100 K','200 K','350 K'],why:'T<sub>C</sub> = T<sub>H</sub>(1 − 0.25).'},
+ {q:'Which step of the Carnot cycle has no heat exchange?',o:['Adiabatic expansion','Isothermal expansion','Isothermal compression','None'],why:'Adiabatic means Q = 0.'},
+ {q:'An engine does 300 J of work and rejects 700 J. Q<sub>H</sub> is',o:['1000 J','400 J','700 J','2333 J'],why:'Q<sub>H</sub> = W + Q<sub>L</sub>.'}]},
+
+{id:'l12',wk:'Weeks 8–9',blk:'fin',title:'Refrigerators and Entropy',short:'Refrigerators & entropy',ch:'Week 13–15 slides 52–69 · Halliday Ch. 20',
+ big:'A refrigerator is an engine run backwards. Entropy is the quantity that always rises in a natural process.',
+ think:{q:'Why can’t you cool your kitchen by leaving the fridge door open?',a:'The fridge pumps heat out of the cabin and dumps Q<sub>H</sub> = Q<sub>L</sub> + W into the room. With the door open the room gains the extra work W, so it warms.'},
+ notes:[
+ {t:'Refrigerator and heat pump',src:'lec',b:`<p>Work W moves heat Q<sub>L</sub> from cold to hot, and Q<sub>H</sub> = Q<sub>L</sub> + W.</p>${EB('COP<sub>fridge</sub> = Q<sub>L</sub>/W , COP<sub>heat pump</sub> = Q<sub>H</sub>/W')}${EB('Carnot: COP<sub>fridge</sub> = T<sub>L</sub>/(T<sub>H</sub> − T<sub>L</sub>)')}`,c:{q:'A fridge removes 600 J using 200 J of work. COP =',o:['3','0.33','4','800'],why:'600/200.'}},
+ {t:'Entropy',src:'lec',b:`<p>Entropy S measures disorder.</p>${EB('ΔS = Q/T (T constant, kelvin) , ΔS = ∫dQ/T')}<p>Heat in: ΔS &gt; 0. Heat out: ΔS &lt; 0. The total entropy of an isolated system never decreases.</p>`,c:{q:'The total entropy of an isolated system',o:['Never decreases','Always decreases','Stays fixed','Equals Q/T'],why:'Second law in entropy form.'}},
+ {t:'Statistical view',src:'lec',b:`<p>A macrostate (e.g. 2 heads, 2 tails) has many microstates. The most disordered macrostate has the most microstates, so it is the most probable. Life does not violate the law because Earth is not isolated.</p>`},
+ {t:'Heat death and the arrow of time',src:'lec',b:`<p>In every natural process some energy becomes unavailable for work. The second law is what makes a film run backwards look silly.</p>`}],
+ examples:[{t:'Melting ice',q:'Find ΔS when 1.0 kg of ice melts at 0 °C (L<sub>f</sub> = 3.34×10⁵ J/kg).',steps:['Q = mL = 3.34×10⁵ J at T = 273 K.','ΔS = Q/T = 3.34×10⁵/273.'],ans:'+1.22×10³ J/K.'}],
+ mist:['Using °C for T in ΔS = Q/T.','Saying entropy of a system can never fall. Only the total of an isolated system cannot.'],
+ quiz:[{q:'A refrigerator’s heat rejected to the room, Q<sub>H</sub>, equals',o:['Q<sub>L</sub> + W','Q<sub>L</sub> − W','W','Q<sub>L</sub>'],why:'Energy conservation.'},
+ {q:'Entropy change when 600 J flows into a body at 300 K (constant T) is',o:['+2 J/K','−2 J/K','+0.5 J/K','+180 000 J/K'],why:'600/300.'},
+ {q:'Which macrostate of four coins is most probable?',o:['2 heads, 2 tails','4 heads','4 tails','3 heads, 1 tail'],why:'It has 6 microstates, the most.'},
+ {q:'The COP of a refrigerator is',o:['Q<sub>L</sub>/W','W/Q<sub>L</sub>','Q<sub>H</sub>/Q<sub>L</sub>','1 − T<sub>L</sub>/T<sub>H</sub>'],why:'Heat removed per unit work.'}],
+ more:[{q:'A Carnot fridge works between 250 K and 300 K. Its COP is',o:['5','0.2','6','1.2'],why:'250/(300 − 250).'},
+ {q:'A heat pump delivers 900 J to a house using 300 J of work. COP is',o:['3','0.33','2','1.5'],why:'Q<sub>H</sub>/W.'},
+ {q:'Entropy of water decreases when it freezes. Why is there no violation?',o:['Surroundings gain more entropy','Freezing is reversible','Heat death','Entropy is conserved'],why:'Total entropy still rises.'}]},
+
+{id:'l13',wk:'Week 9',blk:'fin',title:'Kinetic Theory of Gases',short:'Kinetic theory',ch:'week_9 and week 11–12 slides · PHY 113 Mod. 3 Unit 3',
+ big:'Pressure comes from molecules hitting walls. Temperature is the average kinetic energy per molecule.',
+ think:{q:'Two gases, helium and oxygen, are at 300 K. Which molecules have the larger average kinetic energy?',a:'Equal. Average KE = (3/2)kT depends only on T. Helium is lighter so its molecules are faster, but their KE is the same.'},
+ notes:[
+ {t:'Four postulates',src:'lec',b:`<ul><li>Many identical molecules, far apart compared with their size.</li><li>Random motion with a spread of speeds.</li><li>No forces between collisions: straight-line motion.</li><li>Elastic wall collisions. These produce the pressure.</li></ul>`},
+ {t:'Pressure and temperature',src:'lec',b:`${EB('P = (1/3)(N/V) m v²<sub>rms</sub> ⇒ PV = nRT')}${EB('average KE = (3/2)kT , k = 1.38×10⁻²³ J/K')}${EB('v<sub>rms</sub> = √(3RT/M) = √(3kT/m) , M in kg/mol')}`,c:{q:'If the kelvin temperature of a gas is doubled, v<sub>rms</sub> is multiplied by',o:['√2','2','4','1/2'],why:'v<sub>rms</sub> ∝ √T.'}},
+ {t:'Maxwell–Boltzmann distribution',src:'lec',b:`<p>Higher T: peak moves right and the curve broadens. Lighter molecules: faster and broader. Ordering: v<sub>most probable</sub> &lt; v<sub>mean</sub> &lt; v<sub>rms</sub>.</p>`},
+ {t:'Effusion and diffusion (Graham’s law)',src:'lec',b:`${EB('rate₁/rate₂ = √(M₂/M₁)')}<p>Lighter gas goes faster. Diffusion in air is slow because the mean free path is tiny (6.6×10⁻⁸ m for N₂ at STP).</p>`}],
+ examples:[{t:'rms speed of oxygen',q:'Find v<sub>rms</sub> of O₂ (M = 0.032 kg/mol) at 300 K.',steps:['3RT/M = 3 × 8.314 × 300 / 0.032 = 2.34×10⁵.','Square root.'],ans:'≈ 484 m/s.'},
+ {t:'Graham’s law (slide 36)',q:'Ratio of effusion rates of NH₃ (17.03) and HCl (36.46).',steps:['√(36.46/17.03) = √2.141.'],ans:'1.46, ammonia is faster.'}],
+ mist:['Using g/mol for M in √(3RT/M). Use kg/mol.','Saying equal temperature means equal speed. It means equal average KE.'],
+ quiz:[{q:'Average translational KE of a molecule is',o:['(3/2)kT','kT','(1/2)kT','3RT'],why:'Three degrees of freedom, ½kT each.'},
+ {q:'At the same temperature, which has the greater v<sub>rms</sub>?',o:['Hydrogen','Oxygen','Neither','Nitrogen'],why:'Smaller M, higher speed.'},
+ {q:'Rate of effusion is inversely proportional to',o:['√M','M','M²','T'],why:'Graham’s law.'},
+ {q:'Gas pressure on the container walls is caused by',o:['Elastic molecular collisions with walls','Gravity on the gas','Forces between molecules','Heat only'],why:'Postulate 4.'}],
+ more:[{q:'Temperature is raised from 200 K to 800 K. v<sub>rms</sub> becomes',o:['2 times','4 times','16 times','Unchanged'],why:'√4 = 2.'},
+ {q:'Average KE of a molecule at 300 K is about',o:['6.2×10⁻²¹ J','4.1×10⁻²¹ J','1.4×10⁻²³ J','3.7 J'],why:'1.5 × 1.38×10⁻²³ × 300.'},
+ {q:'H₂ (M = 2) effuses how many times faster than O₂ (M = 32)?',o:['4','16','2','8'],why:'√(32/2) = 4.'}]},
+
+{id:'l14',wk:'Week 10',blk:'fin',title:'Stress, Strain and Hooke’s Law',short:'Stress & strain',ch:'PHY 113 Mod. 3 Unit 1 · Halliday Ch. 12',
+ big:'Stress is the push per area; strain is the stretch per length. In the elastic region they are proportional.',
+ think:{q:'Why does a thick wire stretch less than a thin one under the same load?',a:'Stress = F/A. A bigger A gives smaller stress, so smaller strain.'},
+ notes:[
+ {t:'Stress and strain',src:'txt',b:`${EB('stress = F/A (N/m² = Pa) , strain = e/L (no unit)')}<p>Elasticity: the material regains its shape once the load is removed, if the elastic limit is not exceeded.</p>`,c:{q:'Strain has the unit',o:['None','N/m²','m','N'],why:'Length ÷ length.'}},
+ {t:'Hooke’s law',src:'txt',b:`${EB('F = −ke (force ∝ extension) ; stress = M × strain')}<p>k is the spring constant; the minus sign shows a restoring force.</p>`},
+ {t:'The force–extension graph',src:'txt',b:`<ul><li>OA: straight line, limit of proportionality.</li><li>L: elastic limit. Beyond it extension is permanent (plastic).</li><li>B: yield point (mild steel). Then thinning and breaking.</li><li><b>Ductile</b> (copper, lead) stretch a lot before breaking; <b>brittle</b> (glass) break soon after the elastic limit.</li></ul>`},
+ {t:'Energy stored',src:'txt',b:`${EB('W = ½Fe = ½ke² = ½·EAe²/L')}<p>Average force is used because F rises from 0.</p>`}],
+ examples:[{t:'Spring constant (TMA)',q:'A spring extends 0.9 cm under 0.05 N. Find k.',steps:['k = F/e = 0.05/0.009.'],ans:'k ≈ 5.6 N/m.'}],
+ mist:['Mixing up stress (force/area) and strain (ratio).','Forgetting to convert cm or mm to metres.'],
+ quiz:[{q:'Hooke’s law holds',o:['Within the limit of proportionality','Always','Only beyond the yield point','Only for liquids'],why:'Beyond it the graph curves.'},
+ {q:'A material that breaks just after its elastic limit is',o:['Brittle','Ductile','Plastic','Elastic'],why:'e.g. glass.'},
+ {q:'A spring with k = 200 N/m is stretched 0.1 m. The stored energy is',o:['1 J','2 J','20 J','10 J'],why:'½ × 200 × 0.01.'},
+ {q:'The unit of stress is',o:['N/m²','N','m','J'],why:'Force per area = pascal.'}],
+ more:[{q:'Doubling the extension of a spring multiplies stored energy by',o:['4','2','8','1/2'],why:'W ∝ e².'},
+ {q:'The point beyond which a wire does not return to its original length is the',o:['Elastic limit','Origin','Breaking point only','Proportional limit only'],why:'Definition.'},
+ {q:'A 10 N force acts on 2×10⁻⁴ m². Stress is',o:['5×10⁴ Pa','2×10⁻⁵ Pa','5×10⁻⁴ Pa','20 Pa'],why:'10/(2×10⁻⁴).'}]},
+
+{id:'l15',wk:'Week 10',blk:'fin',title:'Young, Bulk and Shear Moduli',short:'Elastic moduli',ch:'PHY 113 Mod. 3 Unit 2 · Halliday Ch. 12',
+ big:'Each modulus is stress ÷ strain for one kind of deformation: stretch, squeeze or shear.',
+ think:{q:'Steel has E ≈ 2×10¹¹ Pa and rubber about 10⁷ Pa. Which gives a bigger extension under the same stress?',a:'Rubber, by a factor of about 10⁴, because strain = stress/E.'},
+ notes:[
+ {t:'Young’s modulus',src:'txt',b:`${EB('E = (F/A)/(e/L) = FL/(Ae)')}<p>For a round wire A = πd²/4.</p>`,c:{q:'A wire’s e is doubled by doubling L (same F, A). E',o:['Is unchanged','Doubles','Halves','Quadruples'],why:'E is a material property.'}},
+ {t:'Bulk modulus',src:'txt',b:`${EB('K = −V ΔP/ΔV , compressibility = 1/K')}<p>Ideal gas: isothermal K = P; adiabatic K = γP.</p>`},
+ {t:'Shear modulus',src:'txt',b:`${EB('G = shear stress / shear strain = (F/A)/θ')}`},
+ {t:'Thermal force in a clamped bar',src:'txt',b:`<p>A bar prevented from expanding or contracting exerts</p>${EB('F = EAαΔθ')}`}],
+ examples:[{t:'Stretching steel wire',q:'F = 100 N on a steel wire (E = 2.0×10¹¹ Pa), L = 2.0 m, d = 1.0 mm. Find the extension.',steps:['A = π(0.5×10⁻³)² = 7.85×10⁻⁷ m².','e = FL/(AE) = 200/(7.85×10⁻⁷ × 2.0×10¹¹).'],ans:'1.27 mm.'},
+ {t:'Clamped steel rod (TMA)',q:'A = 2.0 cm², cooled by 90 K, α = 12×10⁻⁶ K⁻¹, E = 2.0×10¹¹ Pa. Find F.',steps:['F = EAαΔθ = 2.0×10¹¹ × 2.0×10⁻⁴ × 12×10⁻⁶ × 90.'],ans:'4.3×10⁴ N.'}],
+ mist:['Using diameter instead of radius in A = πr².','Treating 2 cm² as 2×10⁻² m². It is 2×10⁻⁴ m².'],
+ quiz:[{q:'Young’s modulus is',o:['Tensile stress / tensile strain','Strain / stress','Force / extension','Stress × strain'],why:'Definition.'},
+ {q:'Isothermal bulk modulus of an ideal gas equals',o:['P','γP','P/γ','V'],why:'K = P at constant T.'},
+ {q:'Stress 6.09×10⁷ Pa, strain 3×10⁻⁴. E =',o:['2.03×10¹¹ Pa','1.8×10⁴ Pa','2.03×10³ Pa','6.09×10⁷ Pa'],why:'Divide.'},
+ {q:'Modulus of rigidity is another name for',o:['Shear modulus','Bulk modulus','Young’s modulus','Spring constant'],why:'G.'}],
+ more:[{q:'Compressibility is',o:['1/K','K','P/V','γ'],why:'Reciprocal of bulk modulus.'},
+ {q:'The energy stored in a stretched wire is',o:['½EAe²/L','EAe/L','½FL','Fe'],why:'½Fe with F = EAe/L.'},
+ {q:'Adiabatic bulk modulus of air (γ = 1.4) at 1.0×10⁵ Pa is',o:['1.4×10⁵ Pa','1.0×10⁵ Pa','7.1×10⁴ Pa','1.4 Pa'],why:'γP.'}]},
+
+{id:'l16',wk:'Week 11',blk:'fin',title:'Density, Pressure and Pascal’s Principle',short:'Density & pressure',ch:'PHY 113 Mod. 3 Unit 4, Mod. 4 Unit 1 · Halliday Ch. 14',
+ big:'Pressure in a fluid grows with depth, and an enclosed fluid passes pressure change on undiminished.',
+ think:{q:'Why does a dam wall get thicker towards the bottom?',a:'Pressure rises with depth (P = ρgh), so the force on the wall is greater lower down.'},
+ notes:[
+ {t:'Density',src:'txt',b:`${EB('ρ = m/V , relative density = ρ/ρ<sub>water</sub>')}<p>Water 1000 kg/m³. Mixtures: ρ = total mass ÷ total volume.</p>`},
+ {t:'Pressure in a fluid',src:'txt',b:`${EB('P = F/A (Pa) , P = P₀ + ρgh')}<p>Depends only on depth, not on container shape. Gauge pressure = ρgh. P₀ = 1.01×10⁵ Pa.</p>`,c:{q:'Pressure 10 m under fresh water exceeds surface pressure by about',o:['9.8×10⁴ Pa','10 Pa','1000 Pa','9.8×10² Pa'],why:'1000 × 9.8 × 10.'}},
+ {t:'Pascal’s principle',src:'txt',b:`<p>Pressure change in an enclosed fluid is transmitted undiminished.</p>${EB('F₁/A₁ = F₂/A₂')}<p>Hydraulic jack: a small force on a small piston lifts a large load.</p>`},
+ {t:'Barometer and manometer',src:'txt',b:`<p>Mercury barometer: P<sub>atm</sub> = ρ<sub>Hg</sub>gh, h = 760 mm. Manometer: height difference gives gauge pressure.</p>`}],
+ examples:[{t:'Hydraulic press',q:'A<sub>2</sub>/A<sub>1</sub> = 100 and F₁ = 50 N. Find F₂.',steps:['F₂ = F₁ × A₂/A₁ = 50 × 100.'],ans:'5000 N (but the small piston moves 100 times further).'}],
+ mist:['Using container volume or shape in ρgh. Only depth counts.','Forgetting atmospheric pressure when absolute pressure is asked.'],
+ quiz:[{q:'Pressure at depth h in a liquid of density ρ (gauge) is',o:['ρgh','ρh/g','ρg/h','mgh'],why:'Weight of the column per area.'},
+ {q:'Pascal’s principle: pressure applied to an enclosed fluid is',o:['Transmitted undiminished everywhere','Lost with distance','Only felt at the bottom','Zero inside'],why:'Basis of the hydraulic jack.'},
+ {q:'Density of 2.0 kg occupying 4.0×10⁻³ m³ is',o:['500 kg/m³','8 kg/m³','0.002 kg/m³','50 kg/m³'],why:'2/0.004.'},
+ {q:'The mercury barometer reads 760 mm. This is about',o:['1.01×10⁵ Pa','760 Pa','1.0×10³ Pa','9.8×10⁴ Pa'],why:'13 600 × 9.8 × 0.76.'}],
+ more:[{q:'Depth at which gauge pressure in water is 2.0×10⁵ Pa (g = 9.8)',o:['20.4 m','2.0 m','204 m','9.8 m'],why:'h = P/(ρg).'},
+ {q:'Hydraulic piston areas 5 cm² and 500 cm². A 20 N push lifts',o:['2000 N','200 N','0.2 N','20 N'],why:'Ratio 100.'},
+ {q:'Two containers of different shape, same depth of water, have the same',o:['Base pressure','Mass of water','Base force','Volume'],why:'P = ρgh.'}]},
+
+{id:'l17',wk:'Weeks 11–12',blk:'fin',title:'Buoyancy and Archimedes’ Principle',short:'Buoyancy',ch:'PHY 113 Mod. 3 Unit 5 · Halliday Ch. 14',
+ big:'A submerged body is pushed up by the weight of the fluid it displaces.',
+ think:{q:'A steel ship floats but a steel nail sinks. Why?',a:'The ship’s hull encloses a large volume, so it displaces enough water to equal its weight. The nail’s average density is above water’s.'},
+ notes:[
+ {t:'Archimedes’ principle',src:'txt',b:`${EB('B = ρ<sub>fluid</sub> V<sub>displaced</sub> g = weight of fluid displaced')}<p>Apparent weight = true weight − B.</p>`,c:{q:'The buoyant force depends on',o:['Fluid density and displaced volume','Object’s mass','Object’s shape only','Depth only'],why:'B = ρVg.'}},
+ {t:'Law of flotation',src:'txt',b:`<p>A floating body displaces its own weight of fluid.</p>${EB('submerged fraction = ρ<sub>object</sub> / ρ<sub>fluid</sub>')}<p>Sinks if ρ<sub>object</sub> &gt; ρ<sub>fluid</sub>.</p>`},
+ {t:'Relative density by weighing',src:'txt',b:`${EB('R.D. = W<sub>air</sub> / (W<sub>air</sub> − W<sub>water</sub>)')}`}],
+ examples:[{t:'Iceberg',q:'ρ<sub>ice</sub> = 917, ρ<sub>sea</sub> = 1030 kg/m³. What fraction is submerged?',steps:['Fraction = 917/1030.'],ans:'0.89, so 89% is under water.'},
+ {t:'Weighing a stone',q:'A stone weighs 6.0 N in air and 4.0 N in water. Find its relative density.',steps:['Loss = 2.0 N.','R.D. = 6.0/2.0.'],ans:'3.0.'}],
+ mist:['Using the object’s volume when it floats. Use only the submerged volume.','Saying buoyancy depends on depth. It does not for an incompressible fluid.'],
+ quiz:[{q:'A stone weighs 6 N in air and 4 N in water. Buoyant force is',o:['2 N','10 N','4 N','6 N'],why:'Apparent weight loss.'},
+ {q:'A floating object of density 600 kg/m³ in water has this fraction submerged',o:['0.6','0.4','1.0','1.67'],why:'ρ<sub>obj</sub>/ρ<sub>fluid</sub>.'},
+ {q:'A body sinks when its average density is',o:['Greater than the fluid’s','Less than the fluid’s','Equal to the fluid’s','Zero'],why:'Weight exceeds buoyancy.'},
+ {q:'Buoyant force equals',o:['Weight of displaced fluid','Weight of the object','Pressure × depth','Mass of fluid'],why:'Archimedes.'}],
+ more:[{q:'Volume 2.0×10⁻³ m³ fully in water (g = 9.8). B =',o:['19.6 N','2.0 N','196 N','0.2 N'],why:'1000 × 0.002 × 9.8.'},
+ {q:'Ice floats because',o:['ρ<sub>ice</sub> &lt; ρ<sub>water</sub>','Ice is cold','Ice is lighter in volume','Air in ice only'],why:'Density 917 vs 1000.'},
+ {q:'A ship moves from sea water into fresh water. It',o:['Sinks lower','Rises','Stays the same','Floats off'],why:'Lower fluid density needs more displaced volume.'}]},
+
+{id:'l18',wk:'Week 12',blk:'fin',title:'Fluid Flow: Continuity and Bernoulli',short:'Flow & Bernoulli',ch:'PHY 113 Mod. 4 Unit 2 · Halliday Ch. 14',
+ big:'Narrow the pipe and the fluid speeds up; where it speeds up, the pressure drops.',
+ think:{q:'Why do two ships sailing side by side tend to be drawn together?',a:'Water moves faster in the gap, so the pressure there is lower than outside (Bernoulli). The higher outside pressure pushes them together.'},
+ notes:[
+ {t:'Ideal fluid and streamlines',src:'txt',b:`<p>Steady, incompressible, non-viscous flow along streamlines.</p>`},
+ {t:'Continuity equation',src:'txt',b:`${EB('A₁v₁ = A₂v₂ (volume flow Q = Av)')}`,c:{q:'A pipe narrows to half its area. Speed',o:['Doubles','Halves','Is unchanged','Quadruples'],why:'Av is constant.'}},
+ {t:'Bernoulli’s equation',src:'txt',b:`${EB('P + ½ρv² + ρgh = constant')}<p>It is energy conservation per unit volume.</p>`},
+ {t:'Applications',src:'txt',b:`<ul><li><b>Torricelli:</b> speed from a hole depth h below the surface, v = √(2gh).</li><li>Venturi (filter pump), aerofoil lift, station platform suction.</li></ul>`}],
+ examples:[{t:'Pipe narrowing',q:'Water flows at 1.0 m/s in a 4 cm pipe that narrows to 2 cm. Find v₂ and the pressure drop.',steps:['A ∝ d², so area ratio 4, v₂ = 4 m/s.','ΔP = ½ρ(v₂² − v₁²) = ½ × 1000 × (16 − 1).'],ans:'4 m/s, pressure falls by 7500 Pa.'}],
+ mist:['Using diameter instead of area in continuity (area goes as d²).','Applying Bernoulli to viscous or turbulent flow.'],
+ quiz:[{q:'Continuity equation for incompressible flow',o:['A₁v₁ = A₂v₂','P₁v₁ = P₂v₂','ρ₁v₁ = ρ₂','v₁/A₁ = v₂/A₂'],why:'Same volume per second.'},
+ {q:'In Bernoulli’s equation, where speed is higher, pressure (same height) is',o:['Lower','Higher','Unchanged','Zero'],why:'Energy trade between KE and pressure.'},
+ {q:'Speed of water from a hole 5.0 m below the surface is about',o:['9.9 m/s','4.9 m/s','25 m/s','49 m/s'],why:'√(2 × 9.8 × 5).'},
+ {q:'A pipe’s diameter halves. Flow speed becomes',o:['4 times','2 times','1/4','Unchanged'],why:'Area drops to ¼.'}],
+ more:[{q:'Flow rate in a 0.02 m² pipe at 3 m/s is',o:['0.06 m³/s','150 m³/s','0.0067 m³/s','6 m³/s'],why:'Q = Av.'},
+ {q:'Aircraft lift is explained by',o:['Faster air above, lower pressure','Buoyancy','Viscosity only','Pascal’s principle'],why:'Bernoulli.'},
+ {q:'Bernoulli’s equation expresses conservation of',o:['Energy','Momentum only','Charge','Mass only'],why:'Work–energy for the fluid.'}]},
+
+{id:'l19',wk:'Week 13',blk:'fin',title:'Viscosity and Surface Tension',short:'Viscosity & surface tension',ch:'PHY 113 Mod. 4 Units 3–4 · Halliday Ch. 14',
+ big:'Viscosity is friction inside a fluid. Surface tension is the pull of a liquid surface acting like a stretched skin.',
+ think:{q:'Why does honey fall slowly in a jar, while a small drop of water in air falls faster?',a:'Honey’s viscosity η is much larger, so the drag on a falling object is greater.'},
+ notes:[
+ {t:'Viscosity and Stokes’ law',src:'txt',b:`<p>Viscous drag on a sphere:</p>${EB('F = 6πηrv')}${EB('terminal velocity v<sub>t</sub> = 2r²(ρ − σ)g / 9η')}<p>η in Pa·s. η falls as a liquid is heated.</p>`,c:{q:'Doubling the radius of a falling sphere changes terminal speed by',o:['×4','×2','×8','×1/2'],why:'v<sub>t</sub> ∝ r².'}},
+ {t:'Poiseuille’s formula',src:'txt',b:`${EB('Q = πPr⁴ / (8ηL)')}<p>Flow rate depends on the fourth power of the radius.</p>`},
+ {t:'Surface tension',src:'txt',b:`${EB('γ = F/L (N/m) , surface energy = γ × area')}<p>Cohesion within the liquid, adhesion to the wall. The angle of contact decides whether it wets the glass.</p>`},
+ {t:'Excess pressure and capillarity',src:'txt',b:`${EB('droplet: ΔP = 2γ/r , soap bubble: ΔP = 4γ/r')}${EB('capillary rise h = 2γ cosθ / (ρgr)')}`,c:{q:'A soap bubble has',o:['Two surfaces, so ΔP = 4γ/r','One surface, ΔP = 4γ/r','ΔP = γ/r','No excess pressure'],why:'Inside and outside films.'}}],
+ examples:[{t:'Capillary rise',q:'Water (γ = 0.072 N/m, θ = 0) in a tube of radius 0.50 mm. Find h.',steps:['h = 2γ/(ρgr) = 0.144/(1000 × 9.8 × 5.0×10⁻⁴).'],ans:'2.9 cm.'},
+ {t:'Soap bubble',q:'Radius 1.0 cm, γ = 0.025 N/m. Excess pressure?',steps:['ΔP = 4γ/r = 0.10/0.010.'],ans:'10 Pa.'}],
+ mist:['Using 2γ/r for a soap bubble (it has two surfaces).','Forgetting r⁴ in Poiseuille’s formula.'],
+ quiz:[{q:'Stokes’ drag on a small sphere is',o:['6πηrv','4πηr²v','ηrv','6πηr²'],why:'Standard result.'},
+ {q:'Poiseuille flow rate depends on radius as',o:['r⁴','r','r²','1/r'],why:'Q ∝ r⁴.'},
+ {q:'Surface tension has the unit',o:['N/m','N','Pa','J'],why:'Force per length.'},
+ {q:'Capillary rise is larger in a',o:['Narrower tube','Wider tube','Hotter tube only','Dry tube'],why:'h ∝ 1/r.'}],
+ more:[{q:'Halving the radius of a tube changes Poiseuille flow (same ΔP) by',o:['1/16','1/2','1/4','1/8'],why:'r⁴.'},
+ {q:'Viscosity of a liquid with rising temperature',o:['Decreases','Increases','Stays the same','Becomes zero'],why:'Liquids flow more easily when hot.'},
+ {q:'Surface energy of a liquid film is',o:['γ × area','γ/area','γ × length','γ × volume'],why:'Work to create surface.'}]}
+);
+
+FORMULAS.push(
+ ['Heat engines','e = W/Q_H = 1 − Q_L/Q_H  ·  Carnot: e = 1 − T_C/T_H (K)'],
+ ['Refrigerators','COP = Q_L/W  ·  Carnot: T_L/(T_H − T_L)  ·  heat pump COP = Q_H/W'],
+ ['Entropy','ΔS = Q/T  ·  ΔS = ∫dQ/T  ·  total S of isolated system never decreases'],
+ ['Kinetic theory','PV = (1/3)Nm v²_rms  ·  KE = (3/2)kT  ·  v_rms = √(3RT/M)  ·  Graham: r₁/r₂ = √(M₂/M₁)'],
+ ['Elasticity','stress = F/A  ·  strain = e/L  ·  E = FL/(Ae)  ·  F = ke  ·  W = ½Fe = ½EAe²/L  ·  F = EAαΔθ'],
+ ['Bulk and shear','K = −VΔP/ΔV (gas: P isothermal, γP adiabatic)  ·  G = (F/A)/θ'],
+ ['Fluid statics','ρ = m/V  ·  P = P₀ + ρgh  ·  F₁/A₁ = F₂/A₂  ·  B = ρ_f V g  ·  floating: fraction = ρ_obj/ρ_f'],
+ ['Fluid dynamics','A₁v₁ = A₂v₂  ·  P + ½ρv² + ρgh = const  ·  Torricelli v = √(2gh)'],
+ ['Viscosity','Stokes F = 6πηrv  ·  v_t = 2r²(ρ − σ)g/9η  ·  Poiseuille Q = πPr⁴/8ηL'],
+ ['Surface tension','γ = F/L  ·  drop ΔP = 2γ/r  ·  soap bubble ΔP = 4γ/r  ·  capillary h = 2γcosθ/(ρgr)']
+);
+/* ---------- storage (per-viewer convenience only; app works without it) ---------- */
+const store={get(){try{return JSON.parse(localStorage.getItem('phy103app')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('phy103app',JSON.stringify(o))}catch(e){}}};
+let mem=store.get();
+function save(k,v){mem[k]=v;store.set(mem)}
+const THEMES=['system','light','dark'];
+function applyTheme(){
+  const t=THEMES.includes(mem.theme)?mem.theme:'system',r=document.documentElement;
+  if(t==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+  document.querySelectorAll('#themeSw button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
+}
+document.querySelectorAll('#themeSw button').forEach(b=>{b.onclick=()=>{save('theme',b.dataset.t);applyTheme()}});
+applyTheme();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- one-question check inside a note ---------- */
+function miniCheck(host,c){
+  const opts=shuffle(c.o.map((t,i)=>({t,ok:i===0})));
+  host.className='chk';
+  host.innerHTML=`<div class="qn">Quick check</div><p class="qt">${c.q}</p><div class="opts"></div>`;
+  const box=host.querySelector('.opts');
+  opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='opt';b.type='button';
+    b.innerHTML=`<span class="l">${'ABCD'[i]}</span><span>${o.t}</span>`;
+    b.onclick=()=>{
+      if(host.classList.contains('locked'))return;host.classList.add('locked');
+      if(o.ok)b.classList.add('right');else{b.classList.add('wrong');box.children[opts.findIndex(x=>x.ok)].classList.add('right')}
+      const w=document.createElement('div');w.className='why';w.innerHTML=`<b>${o.ok?'Correct.':'Not quite.'}</b> ${c.why}`;host.appendChild(w);
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- quiz widget ----------
+   untimed: instant feedback. timed: exam mode, graded on submit or when time runs out.
+   Items may carry .lid (lesson id) which enables the per-lesson results analysis. */
+let activeTimer=null;
+function stopTimer(){if(activeTimer){clearInterval(activeTimer);activeTimer=null}document.querySelectorAll('.timer').forEach(b=>{if(!document.getElementById('view').contains(b))b.remove()})}
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const lessonNo=id=>LESSONS.findIndex(l=>l.id===id)+1;
+function statusOf(p){return p>=80?['Strong','st-good']:p>=60?['Fair','st-mid']:['Needs work','st-bad']}
+function quiz(host,qs,key,label,opts){
+  opts=opts||{};stopTimer();
+  const timed=!!opts.seconds;
+  let answered=0,right=0,done=false,endAt=0,sure=false,sureTO=null;
+  const t0=Date.now(),cards=[];
+  host.innerHTML='';
+  let bar=null,sb=null;
+  const resetSure=()=>{sure=false;clearTimeout(sureTO);if(sb&&!done)sb.textContent='Submit now'};
+  if(timed){
+    bar=document.createElement('div');bar.className='timer';
+    bar.innerHTML=`<div><span class="tl">Time left</span><b class="tv">${fmt(opts.seconds)}</b><span class="tc">0 / ${qs.length} answered</span></div><button class="btn" type="button">Submit now</button>`;
+    host.appendChild(bar);
+    const sp=document.createElement('div');sp.className='timer-sp';host.appendChild(sp);
+    requestAnimationFrame(()=>{sp.style.setProperty('--tsp',bar.offsetHeight+'px')});
+    sb=bar.querySelector('button');
+    /* two-tap confirmation inside the page: window.confirm() can freeze embedded viewers */
+    sb.onclick=()=>{
+      const un=qs.length-answered;
+      if(un&&!sure){sure=true;sb.textContent=`Tap again to submit (${un} unanswered)`;clearTimeout(sureTO);sureTO=setTimeout(resetSure,5000);return}
+      grade(false);
+    };
+  }
+  const wrap=document.createElement('div');wrap.className='stack';host.appendChild(wrap);
+  const result=document.createElement('div');result.style.marginTop='12px';host.appendChild(result);
+  shuffle(qs).forEach((q,n)=>{
+    const os=shuffle(q.o.map((t,i)=>({t,ok:i===0})));
+    const card=document.createElement('div');card.className='q';
+    card.innerHTML=`<div class="qn">Question ${n+1} of ${qs.length}${q.lid?` · Lesson ${lessonNo(q.lid)}`:''}</div><p class="qt">${q.q}</p><div class="opts"></div>`;
+    const box=card.querySelector('.opts'),st={card,box,os,q,sel:-1,ok:false};cards.push(st);
+    os.forEach((o,i)=>{
+      const b=document.createElement('button');b.className='opt';b.type='button';
+      b.innerHTML=`<span class="l">${'ABCD'[i]}</span><span>${o.t}</span>`;
+      b.onclick=()=>{
+        if(timed){
+          if(done)return;
+          if(st.sel<0)answered++;
+          st.sel=i;[...box.children].forEach((c,j)=>c.classList.toggle('sel',j===i));
+          bar.querySelector('.tc').textContent=`${answered} / ${qs.length} answered`;
+          resetSure();return;
+        }
+        if(card.classList.contains('locked'))return;card.classList.add('locked');answered++;st.sel=i;
+        if(o.ok){right++;st.ok=true;card.classList.add('ok');b.classList.add('right')}else{b.classList.add('wrong');box.children[os.findIndex(x=>x.ok)].classList.add('right')}
+        const w=document.createElement('div');w.className='why';w.innerHTML=`<b>${o.ok?'Correct.':'Not quite.'}</b> ${q.why}`;card.appendChild(w);
+        if(answered===qs.length)grade(false);
+      };
+      box.appendChild(b);
+    });
+    wrap.appendChild(card);
+  });
+  function grade(timeout){
+    if(done)return;done=true;stopTimer();clearTimeout(sureTO);
+    const usedSec=Math.min(timed?opts.seconds:1e9,Math.round((Date.now()-t0)/1000));
+    if(timed){
+      right=0;
+      cards.forEach(c=>{
+        c.card.classList.add('locked');
+        const ci=c.os.findIndex(x=>x.ok);
+        [...c.box.children].forEach(x=>x.classList.remove('sel'));
+        c.box.children[ci].classList.add('right');
+        let head;
+        if(c.sel===ci){right++;c.ok=true;c.card.classList.add('ok');head='Correct.'}
+        else if(c.sel<0){head='Unanswered.'}
+        else{c.box.children[c.sel].classList.add('wrong');head='Not quite.'}
+        const w=document.createElement('div');w.className='why';w.innerHTML=`<b>${head}</b> ${c.q.why}`;c.card.appendChild(w);
+      });
+      sb.disabled=true;sb.textContent='Submitted';bar.classList.remove('low','crit');
+    }
+    const N=qs.length,pct=Math.round(100*right/N),unans=N-answered,wrongN=answered-right;
+    let best=null;
+    if(key){best=Math.max(pct,mem[key]||0);save(key,best);paintNav()}
+    if(opts.mode){save('hist',(mem.hist||[]).concat([{t:Date.now(),mode:opts.mode,n:N,r:right,p:pct,s:usedSec,timed}]).slice(-30))}
+    const by={};cards.forEach(c=>{const k=c.q.lid;if(!k)return;by[k]=by[k]||[0,0];by[k][1]++;if(c.ok)by[k][0]++});
+    const lids=Object.keys(by).sort((x,y)=>by[x][0]/by[x][1]-by[y][0]/by[y][1]||lessonNo(x)-lessonNo(y));
+    const weak=lids.filter(k=>100*by[k][0]/by[k][1]<70);
+    const missed=cards.filter(c=>!c.ok).map(c=>c.q);
+    const msg=pct>=80?'Solid. Revisit anything you missed.':pct>=50?'Getting there. Re-read the lessons below, then retry the questions you missed.':'Go back through the lessons below and the worked examples, then retry.';
+    const tile=(k,v)=>`<div class="tile"><div class="qn">${k}</div><div class="tv2">${v}</div></div>`;
+    const rows=lids.map(k=>{const p=Math.round(100*by[k][0]/by[k][1]),st=statusOf(p);
+      return `<tr><td><a href="#${k}">${lessonNo(k)}. ${LESSONS.find(l=>l.id===k).short}</a></td><td>${by[k][0]} / ${by[k][1]}</td><td style="min-width:90px"><div class="pbar"><span style="width:${p}%"></span></div></td><td>${p}%</td><td><span class="st ${st[1]}">${st[0]}</span></td></tr>`}).join('');
+    result.innerHTML=`<div class="card an">
+      <div class="qn">${label}${timeout?' · time’s up, auto-graded':''}</div><div class="big" style="font:600 26px var(--f-mono);margin:4px 0">${right} / ${N} · ${pct}%</div><div>${msg}</div>
+      <div class="tiles">${tile('Correct',right)}${tile('Wrong',wrongN)}${tile('Unanswered',unans)}${tile('Time used',fmt(usedSec)+(timed?' / '+fmt(opts.seconds):''))}${tile('Avg / question',Math.round(usedSec/N)+' s')}${best!=null?tile('Best score',best+'%'):''}</div>
+      ${rows?`<h3 style="margin:14px 0 6px">Results by lesson (weakest first)</h3><div class="tw"><table><tr><th>Lesson</th><th>Score</th><th>Bar</th><th>%</th><th>Status</th></tr>${rows}</table></div>`:''}
+      ${weak.length?`<p style="margin:12px 0 0"><b>Focus next:</b> ${weak.slice(0,4).map(k=>`<a href="#${k}">Lesson ${lessonNo(k)}</a>`).join(' · ')}</p>`:(rows?`<p style="margin:12px 0 0"><b>No lesson below 70%.</b> Try a longer or harder set.</p>`:'')}
+      <div class="actions"><button class="btn" type="button" id="again">New set</button>${missed.length?`<button class="btn alt" type="button" id="miss">Retry the ${missed.length} missed</button>`:''}${wrongN+unans>0?`<button class="btn alt" type="button" id="onlywrong">Show only wrong answers</button>`:''}</div></div>`;
+    result.querySelector('#again').onclick=()=>{if(opts.again)opts.again();else{quiz(host,qs,key,label,opts)}host.scrollIntoView({behavior:'smooth',block:'start'})};
+    const mb=result.querySelector('#miss');if(mb)mb.onclick=()=>{quiz(host,missed.slice(),null,'Retry of missed questions',{again:opts.again});host.scrollIntoView({behavior:'smooth',block:'start'})};
+    const ow=result.querySelector('#onlywrong');if(ow)ow.onclick=()=>{const on=wrap.classList.toggle('onlywrong');ow.textContent=on?'Show all questions':'Show only wrong answers'};
+    result.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  if(timed){
+    endAt=Date.now()+opts.seconds*1000;
+    const tv=bar.querySelector('.tv');
+    activeTimer=setInterval(()=>{
+      const left=(endAt-Date.now())/1000;
+      tv.textContent=fmt(left);
+      bar.classList.toggle('low',left<=60&&left>15);bar.classList.toggle('crit',left<=15);
+      if(left<=0)grade(true);
+    },250);
+  }
+}
+
+/* ---------- views ---------- */
+const view=document.getElementById('view'),rail=document.getElementById('rail');
+const MID=LESSONS.filter(l=>l.blk==='mid'),FIN=LESSONS.filter(l=>l.blk==='fin');
+const ROUTES=['home','files','formulas','exam','practice',...LESSONS.map(l=>l.id),...LESSONS.map(l=>'practice-'+l.id)];
+const badge=s=>`<span class="badge ${B[s][1]}">${B[s][0]}</span>`;
+const idx=l=>LESSONS.indexOf(l)+1;
+
+function paintNav(){
+  const cur=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  let h='<div class="brand">PHY 103 · Behaviour of Matter</div><div class="nav-group">Start</div>';
+  h+=nb('home','Overview','Overview','')+nb('files','Your files and corrections','Files','');
+  h+='<div class="nav-group">Midterm · weeks 1–6 (done)</div>';
+  MID.forEach(l=>{h+=nb(l.id,`${idx(l)}. ${l.short}`,`${idx(l)}. ${l.short}`,(mem.done&&mem.done[l.id])?'done':'')});
+  h+='<div class="nav-group">Final · weeks 8–13</div>';
+  FIN.forEach(l=>{h+=nb(l.id,`${idx(l)}. ${l.short}`,`${idx(l)}. ${l.short}`,(mem.done&&mem.done[l.id])?'done':'')});
+  h+='<div class="nav-group">Revise</div>'+nb('practice','Practice bank','Practice','')+nb('formulas','Formula sheet','Formulas','')+nb('exam','Mock exam','Mock exam',mem.q_exam>=70?'done':'');
+  rail.innerHTML=h;
+  rail.querySelectorAll('button').forEach(b=>{b.onclick=()=>{location.hash=b.dataset.r};if(b.dataset.r===cur)b.setAttribute('aria-current','page')});
+  function nb(r,full,short,d){return `<button type="button" data-r="${r}"><span class="dot ${d}"></span><span class="full">${full}</span><span class="short">${short}</span></button>`}
+}
+
+function home(){
+  const lk=(ids)=>ids.map(i=>{const l=LESSONS.find(x=>x.id===i);return `<a href="#${i}">${idx(l)}. ${l.short}</a>`}).join(' · ');
+  const W=[
+   ['Weeks 1–3','Heat and temperature',['l1','l2','l3']],
+   ['Week 4','Thermal properties of matter',['l4','l5','l6']],
+   ['Week 5','First law of thermodynamics',['l7','l8','l9']],
+   ['Week 6','First law of thermodynamics',['l9','l10']],
+   ['Week 7','Midterm test',[]],
+   ['Week 8','Second law of thermodynamics',['l11','l12']],
+   ['Week 9','Second law, kinetic theory of gases',['l12','l13']],
+   ['Week 10','Elasticity of a material',['l14','l15']],
+   ['Weeks 11–13','Fluid mechanics',['l16','l17','l18','l19']],
+   ['Weeks 14–15','Revision and examination',[]]
+  ];
+  view.innerHTML=`
+  <div class="kicker">PHY 103 · Behaviour of Matter</div>
+  <h1>Behaviour of Matter: guided study, quizzes and exam practice</h1>
+  <p class="lede">${LESSONS.length} guided lessons built from your lecture slides, the PHY 113 course text and Halliday, matched week by week to your course outline.</p>
+  <div class="card" id="prog"></div>
+  <h2>How to use each lesson</h2>
+  <div class="card"><ol style="margin:0;padding-left:20px">
+   <li>Try the <b>Stop and think</b> prompt, then reveal the answer.</li>
+   <li>Work through the <b>Guided walkthrough</b>. Copy each box into your notes (tick it) and answer its <b>Quick check</b>. Tags show the source: ${badge('lec')} ${badge('txt')} ${badge('ext')}</li>
+   <li>Solve each <b>worked example</b> on paper before opening the solution.</li>
+   <li>Finish with the lesson <b>quiz</b>, then use the Practice bank and Mock exam. Both can run under a timer.</li>
+  </ol></div>
+  <h2>Study path by week</h2>
+  <div class="tw"><table><tr><th>Week</th><th>Topic</th><th>Lessons</th></tr>${W.map(w=>`<tr><td style="white-space:nowrap"><b>${w[0]}</b></td><td>${w[1]}</td><td>${w[2].length?lk(w[2]):(w[0]==='Week 7'?'<a href="#exam">Mock exam</a>':'<a href="#exam">Mock exam</a> · <a href="#formulas">Formula sheet</a>')}</td></tr>`).join('')}</table></div>
+  <p class="mini" style="margin-top:10px">Your slides cover heat, kinetic theory and the laws of thermodynamics. Elasticity and fluid mechanics come from the PHY 113 text. See <a href="#files">Your files and corrections</a> for mistakes found in the slides and text.</p>
+  <div class="foot"><span></span><a class="btn" href="#l1">Start lesson 1</a></div>`;
+  const nDone=LESSONS.filter(l=>mem.done&&mem.done[l.id]).length,nQ=LESSONS.filter(l=>mem['q_'+l.id]!=null).length;
+  view.querySelector('#prog').innerHTML=`<div class="qn">Your progress (saved in this browser)</div><div class="pbar"><span style="width:${nDone*100/LESSONS.length}%"></span></div><p style="margin:8px 0 12px">${nDone} of ${LESSONS.length} lessons studied · ${nQ} lesson quizzes attempted${mem.q_exam!=null?` · mock exam best ${mem.q_exam}%`:''}</p><button class="btn alt" type="button" id="reset">Reset all progress</button>`;
+  const rb=view.querySelector('#reset');let armed=false;
+  rb.onclick=()=>{if(!armed){armed=true;rb.textContent='Click again to erase all progress';return}const t=mem.theme;mem={};if(t)mem.theme=t;store.set(mem);home();paintNav()};
+  const go=view.querySelector('.foot .btn');
+  if(mem.last&&mem.last!=='home'&&ROUTES.includes(mem.last)){go.href='#'+mem.last;go.textContent='Continue where you left off'}
+}
+
+const FILES=[
+ ['week_6__7__9_and_10.ppt','Temperature, heat, expansion, specific heat, latent heat, conduction, radiation','<span class="yes">Used</span>. Lessons 1–6.'],
+ ['week_9.ppt','Kinetic theory, rms speed, Maxwell–Boltzmann, effusion','<span class="yes">Used</span>. Lesson 13.'],
+ ['week_11_and_12.pptx','Ideal gas law, worked problems, kinetic theory','<span class="mix">Merged</span> with week 9. Lessons 7 and 13.'],
+ ['week_13_14_and_15.pptx','First and second law, heat engines, refrigerators, entropy','<span class="yes">Used</span>. Lessons 9, 11, 12.'],
+ ['PHY 113 Heat and Properties of Matter (336 pp.)','Course text','<span class="yes">Used</span> for elasticity, density, pressure, buoyancy, flow, viscosity, surface tension.'],
+ ['Halliday, Fundamentals of Physics (9th)','Reference text','<span class="mix">Reference</span> for checking formulas.'],
+ ['PHY101_Study_App.html','Previous app','Used for the <b>theme, timers and question organisation</b>.']
+];
+const ERRATA=[
+ ['week_9 slides 18, 31','H₂ at 1.57×10³ m/s “at 300 K”','1.57×10³ m/s is v<sub>rms</sub> of H₂ at 200 K. At 300 K it is 1.93×10³ m/s'],
+ ['week_11_and_12 slide 14','98 mL weighs 0.081 g; n = 0.00396 mol','Slide 9 says 0.087 g; n = 0.00438 mol; M = 19.9 g/mol (neon)'],
+ ['week_11_and_12 slide 8','M = 89.5 g/mol','n = 0.0284 mol unrounded, so M ≈ 88.1 g/mol'],
+ ['PHY 113 Unit 12, self-test 1','Extension 0.60 m; answer uses 0.60 mm','Extension is 0.60 mm. Strain = 3×10⁻⁴, and the answer line mislabels it “stress”'],
+ ['PHY 113 Unit 12, eq. 12.6','F = EAα∆θ (stated for E, A in SI)','Correct. Remember A in m² (2 cm² = 2×10⁻⁴ m²)']
+];
+function files(){
+  view.innerHTML=`<div class="kicker">Start</div><h1>Your files and corrections</h1><p class="lede">What each upload was and how it was used.</p>
+  <div class="tw"><table><tr><th>File</th><th>Content</th><th>Decision</th></tr>${FILES.map(f=>`<tr class="srcrow"><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</table></div>
+  <h2>Added beyond your notes</h2>
+  <div class="card"><p style="margin:0">Torricelli’s law, Venturi and lift, Carnot COP, entropy of melting, clamped-bar thermal force and the formula sheet for weeks 8–13. These carry the ${badge('ext')} tag where they appear.</p></div>
+  <h2>Errors found in your materials</h2>
+  <p class="mini">The lessons already use the corrected values.</p>
+  <div class="tw"><table><tr><th>Where</th><th>Says</th><th>Should be</th></tr>${ERRATA.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td><b>${e[2]}</b></td></tr>`).join('')}</table></div>`;
+}
+
+function lesson(i){
+  const L=LESSONS[i],prev=LESSONS[i-1],next=LESSONS[i+1];
+  view.innerHTML=`
+  <div class="kicker">${L.wk} · Lesson ${i+1} of ${LESSONS.length}<span class="blk ${L.blk}">${L.blk==='mid'?'Midterm':'Final'}</span></div>
+  <h1>${L.title}</h1>
+  <p class="lede">${L.big}</p>
+  <p class="mini">Sources: ${L.ch}</p>
+  <p class="best" id="best"></p>
+  <h2>Stop and think</h2>
+  <div class="think"><p>${L.think.q}</p><button class="btn alt" type="button" id="rev">Show answer</button><p id="ra" hidden style="margin:10px 0 0"><b>${L.think.a}</b></p></div>
+  <h2>Guided walkthrough</h2>
+  <p class="mini" style="margin:0 0 10px">${L.notes.length} boxes. Read, copy into your notes, then answer the quick check.</p>
+  <div class="stack">${L.notes.map((n,ni)=>`<div class="note"><h3><span class="pill">${ni+1}/${L.notes.length}</span>${n.t}${badge(n.src)}</h3>${n.b}<div class="chkhost" data-n="${ni}"></div><label class="tick"><input type="checkbox" data-n="${ni}"> Copied into my notes</label></div>`).join('')}</div>
+  ${L.widget?`<h2>Interactive</h2><div id="wd"></div>`:''}
+  <h2>Worked examples</h2>
+  <p style="margin:0 0 10px;color:var(--muted)">Solve on paper first, then open the solution.</p>
+  <div class="stack">${L.examples.map(e=>`<details class="ex"><summary>${e.t}</summary><div class="body"><p>${e.q}</p><ol>${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="ans">Answer: ${e.ans}</div></div></details>`).join('')}</div>
+  <h2>Common mistakes</h2>
+  <ul class="mist">${L.mist.map(m=>`<li>${m}</li>`).join('')}</ul>
+  <h2>Check yourself</h2>
+  <div id="qz"></div>
+  <p style="margin:16px 0 0"><a href="#practice-${L.id}">Want more? ${L.more.length} extra questions on this topic in the Practice bank →</a></p>
+  <div class="foot"><button class="btn alt" type="button" id="studied"></button></div>
+  <div class="foot" style="margin-top:12px">${prev?`<a class="btn alt" href="#${prev.id}">← ${prev.short}</a>`:'<span></span>'}${next?`<a class="btn" href="#${next.id}">Next: ${next.short} →</a>`:'<a class="btn" href="#exam">Take the mock exam →</a>'}</div>`;
+  view.querySelector('#rev').onclick=e=>{view.querySelector('#ra').hidden=false;e.target.hidden=true};
+  view.querySelectorAll('.chkhost').forEach(h=>{const c=L.notes[+h.dataset.n].c;if(c)miniCheck(h,c)});
+  const ticks=(mem.notes&&mem.notes[L.id])||[];
+  view.querySelectorAll('.tick input').forEach(cb=>{
+    cb.checked=ticks.includes(+cb.dataset.n);
+    cb.onchange=()=>{save('notes',{...(mem.notes||{}),[L.id]:Array.from(view.querySelectorAll('.tick input')).filter(x=>x.checked).map(x=>+x.dataset.n)})};
+  });
+  const sb=view.querySelector('#studied');
+  const paintS=()=>{sb.textContent=(mem.done&&mem.done[L.id])?'✓ Marked as studied (tap to undo)':'Mark lesson as studied'};
+  paintS();
+  sb.onclick=()=>{save('done',{...(mem.done||{}),[L.id]:!(mem.done&&mem.done[L.id])});paintS();paintNav()};
+  const bq=mem['q_'+L.id];view.querySelector('#best').textContent=bq!=null?`Best quiz score so far: ${bq}%`:'';
+  if(L.widget&&WIDGETS[L.widget])WIDGETS[L.widget](view.querySelector('#wd'));
+  quiz(view.querySelector('#qz'),L.quiz,'q_'+L.id,'Lesson '+(i+1)+' quiz');
+}
+
+function formulas(){
+  view.innerHTML=`<div class="kicker">Revise</div><h1>Formula sheet</h1><p class="lede">All ${LESSONS.length} lessons in one place, for the whole course. Copy it out and learn it.</p>
+  <div class="tw"><table><tr><th>Topic</th><th>Formulas</th></tr>${FORMULAS.map(f=>`<tr><td><b>${f[0]}</b></td><td style="font-family:var(--f-mono);font-size:13.5px">${f[1]}</td></tr>`).join('')}</table></div>
+  <h2>Habits that save marks</h2>
+  <div class="card"><ul style="margin:0;padding-left:20px"><li>Write the unit on every line and convert to SI first.</li><li>Convert temperatures to kelvin in gas, entropy, Carnot and radiation formulas.</li><li>Fix sign conventions: Q in and W by the gas are positive.</li><li>Check the dimensions of your final formula.</li><li>Convert cm, mm and cm² to SI before substituting.</li></ul></div>`;
+}
+
+/* ---------- shared builder for Mock exam and Practice bank ---------- */
+const RATES=[[0,'Timer off · instant feedback'],[90,'Relaxed · 90 s/question'],[60,'Standard · 60 s/question'],[40,'Tight · 40 s/question']];
+const MIDIDS=MID.map(l=>l.id),FINIDS=FIN.map(l=>l.id),ALLIDS=LESSONS.map(l=>l.id);
+const SIZES=[10,20,40,60,0];
+function poolFor(ids){return LESSONS.filter(l=>ids.includes(l.id)).flatMap(l=>[...l.quiz,...l.more].map(q=>({...q,lid:l.id})))}
+function builder(mode,rerender){
+  const p=mode==='exam'?'e':'p';
+  const dfLs=ALLIDS,dfRate=mode==='exam'?60:0,dfN=mode==='exam'?20:10;
+  const ids=(Array.isArray(mem[p+'ls'])&&mem[p+'ls'].length?mem[p+'ls']:dfLs).filter(i=>ALLIDS.includes(i));
+  const pool=poolFor(ids);
+  const n=Number.isInteger(mem[p+'n'])&&mem[p+'n']>=0?mem[p+'n']:dfN;
+  const rate=RATES.some(r=>r[0]===mem[p+'rate'])?mem[p+'rate']:dfRate;
+  const count=pool.length?(n?Math.min(n,pool.length):pool.length):0;
+  const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+  const pre=[[`Weeks 1–6 (lessons 1–${MID.length})`,MIDIDS],[`Weeks 8–13 (lessons ${MID.length+1}–${LESSONS.length})`,FINIDS],['Whole course',ALLIDS]];
+  const ctl=(label,h)=>`<div class="ctl"><div class="qn">${label}</div>${h}</div>`;
+  const hist=(mem.hist||[]).filter(h=>h.mode===mode).slice(-5).reverse();
+  const html=
+   ctl('Number of questions',`<div class="sw" id="sn">${SIZES.map(s=>`<button type="button" data-n="${s}" aria-pressed="${n===s}">${s||'All'}</button>`).join('')}<input id="cn" type="number" min="1" max="500" placeholder="Custom" value="${SIZES.includes(n)?'':n}" aria-label="Custom number of questions" style="width:90px"></div>`)+
+   ctl('Lessons',`<div class="sw">${pre.map((x,i)=>`<button type="button" data-p="${i}" aria-pressed="${same(ids,x[1])}">${x[0]}</button>`).join('')}</div><div class="sw lsw" id="lsw" style="margin-top:6px">${LESSONS.map((l,i)=>`<button type="button" data-w="${l.id}" aria-pressed="${ids.includes(l.id)}" title="${l.title}">${i+1}. ${l.short} · ${l.quiz.length+l.more.length}</button>`).join('')}</div>`)+
+   ctl('Timer',`<div class="sw" id="sr">${RATES.map(r=>`<button type="button" data-r="${r[0]}" aria-pressed="${r[0]===rate}">${r[1]}</button>`).join('')}</div>`)+
+   `<p class="mini" style="margin:8px 0 0">${pool.length} questions in your selection${count&&count<pool.length?`, ${count} drawn at random`:''}.${rate&&count?` Time allowed: <b>${fmt(count*rate)}</b>.`:''}</p>`+
+   (hist.length?`<div class="card" style="margin-top:12px"><div class="qn">Your recent ${mode==='exam'?'exams':'practice sets'}</div><div class="tw"><table><tr><th>When</th><th>Questions</th><th>Score</th><th>Time</th><th>Mode</th></tr>${hist.map(h=>`<tr><td>${new Date(h.t).toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${new Date(h.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td>${h.n}</td><td><b>${h.r}/${h.n}</b> · ${h.p}%</td><td>${fmt(h.s)}</td><td>${h.timed?'Timed':'Untimed'}</td></tr>`).join('')}</table></div></div>`:'')+
+   `<div id="qz" style="margin-top:14px"></div>`;
+  return {html,
+   bind(){
+    const $=s=>view.querySelector(s);
+    $('#sn').querySelectorAll('button').forEach(b=>b.onclick=()=>{save(p+'n',+b.dataset.n);rerender()});
+    $('#cn').onchange=e=>{const v=parseInt(e.target.value,10);if(v>0){save(p+'n',v);rerender()}};
+    view.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{save(p+'ls',pre[+b.dataset.p][1]);rerender()});
+    $('#lsw').querySelectorAll('button').forEach(b=>b.onclick=()=>{const w=b.dataset.w;save(p+'ls',ids.includes(w)?ids.filter(x=>x!==w):ids.concat(w));rerender()});
+    $('#sr').querySelectorAll('button').forEach(b=>b.onclick=()=>{save(p+'rate',+b.dataset.r);rerender()});
+   },
+   run(label,key){
+    const host=view.querySelector('#qz');
+    if(!pool.length){host.innerHTML='<div class="warn">Select at least one lesson to build a set.</div>';return}
+    const qs=shuffle(pool).slice(0,count);
+    if(!rate){quiz(host,qs,key,label,{mode,again:rerender});return}
+    const secs=qs.length*rate;
+    host.innerHTML=`<div class="card"><div class="qn">Timed set</div><p style="margin:4px 0 10px"><b>${qs.length} questions · ${fmt(secs)}</b>. Pick an answer for each question (you can change it). Nothing is marked until you press Submit or the time runs out; then everything is graded automatically. Unanswered questions count as wrong.</p><button class="btn" type="button" id="go">Start the timer</button></div>`;
+    host.querySelector('#go').onclick=()=>{quiz(host,qs,key,label,{seconds:secs,mode,again:rerender});host.scrollIntoView({behavior:'smooth',block:'start'})};
+   }};
+}
+function exam(){
+  const bd=builder('exam',exam);
+  view.innerHTML=`<div class="kicker">Revise</div><h1>Mock exam</h1><p class="lede">Choose how many questions, which lessons and whether to run it under a timer. With the timer on, it is graded automatically when you submit or time runs out, with a full analysis by lesson.</p>${bd.html}`;
+  bd.bind();bd.run('Mock exam','q_exam');
+}
+function practice(topic){
+  if(topic&&ALLIDS.includes(topic))save('pls',[topic]);
+  const bd=builder('practice',()=>practice());
+  view.innerHTML=`<div class="kicker">Revise</div><h1>Practice bank</h1><p class="lede">Pick lessons and a set size. With the timer off, every answer is marked immediately. With it on, you get exam conditions and the same analysis as the Mock exam.</p>${bd.html}`;
+  bd.bind();bd.run('Practice set','qp_all');
+}
+
+function route(){
+  stopTimer();const h=location.hash.slice(1),r=ROUTES.includes(h)?h:'home';
+  save('last',r);
+  if(r==='home')home();else if(r==='files')files();else if(r==='formulas')formulas();else if(r==='exam')exam();
+  else if(r.startsWith('practice'))practice(r.slice(9));else lesson(LESSONS.findIndex(l=>l.id===r));
+  paintNav();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+if(!location.hash&&mem.last&&mem.last!=='home'&&ROUTES.includes(mem.last)){location.hash=mem.last}else{route()}
+</script>
+</body>
+</html>
